@@ -1,0 +1,2904 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#07030a">
+<meta name="description" content="พันธสัญญาปีศาจ — เกมดวลกลยุทธ์เชิงพื้นที่สำหรับผู้เล่น 2–4 คน">
+<title>พันธสัญญาปีศาจ — INFERNAL NEXUS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Noto+Serif+Thai:wght@600;800&family=Noto+Sans+Thai:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
+<style>
+:root{
+  --bg:#06030a;--ink:#f5ecdc;--muted:#b2a094;--gold:#d8b35b;--gold2:#fae39f;
+  --crim:#d61b39;--blood:#6e0716;--vio:#2a0f3a;--line:rgba(216,179,91,.30);
+  --glass:rgba(18,10,16,.76);--glass-hi:rgba(32,16,26,.86);
+  --bs:300px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
+html,body{margin:0;width:100%;height:100%;height:100dvh;background:var(--bg);color:var(--ink);font-family:'Noto Sans Thai',system-ui,sans-serif;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none}
+input{-webkit-user-select:text;user-select:text}
+button{font:inherit;color:inherit;cursor:pointer}
+
+#bg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;background:radial-gradient(ellipse at 50% -12%,rgba(210,24,54,.38),transparent 54%),radial-gradient(ellipse at 85% 110%,rgba(98,28,145,.38),transparent 56%),radial-gradient(ellipse at 15% 110%,rgba(140,18,45,.28),transparent 52%),linear-gradient(180deg,#0e060c,#040207)}
+#bg::before{content:'';position:absolute;inset:0;opacity:.18;background:repeating-linear-gradient(115deg,transparent 0 42px,rgba(255,255,255,.03) 43px 44px,transparent 45px 96px),repeating-linear-gradient(35deg,transparent 0 74px,rgba(216,179,91,.045) 75px 76px,transparent 77px 156px)}
+.spot{position:absolute;left:50%;top:-25vh;width:120vmax;height:130vh;transform:translateX(-50%);background:conic-gradient(from 180deg at 50% 0,transparent 166deg,rgba(255,70,70,.08) 175deg,rgba(255,100,100,.13) 180deg,rgba(255,70,70,.08) 185deg,transparent 194deg);animation:sway 9s ease-in-out infinite alternate}
+@keyframes sway{from{transform:translateX(-50%) rotate(-4deg)}to{transform:translateX(-50%) rotate(4deg)}}
+.arch{position:absolute;top:4vh;width:30vw;height:92vh;border:1.5px solid rgba(216,179,91,.10);border-bottom:none;border-radius:50% 50% 0 0/28% 28% 0 0}
+.arch.a1{left:-6vw}.arch.a2{right:-6vw}
+.devilBg{position:absolute;left:50%;top:2vh;width:min(70vw,520px);transform:translateX(-50%);opacity:.11;filter:drop-shadow(0 0 32px #ff0028)}
+.devilBg .eye{animation:blink 6s infinite}
+@keyframes blink{0%,92%,100%{opacity:1}95%{opacity:.1}}
+.ember{position:absolute;bottom:-10px;width:4px;height:4px;border-radius:50%;background:#ff9445;box-shadow:0 0 8px 2px rgba(255,95,35,.75);animation:rise linear infinite}
+@keyframes rise{0%{transform:translate(0,0);opacity:0}10%{opacity:1}100%{transform:translate(var(--dx),-108vh);opacity:0}}
+.rune{position:absolute;color:rgba(255,80,85,.24);font-size:22px;animation:floaty 7s ease-in-out infinite;text-shadow:0 0 12px rgba(255,45,45,.6)}
+@keyframes floaty{0%,100%{transform:translateY(0);opacity:.22}50%{transform:translateY(-18px);opacity:.55}}
+.candles{position:absolute;bottom:3vh;display:flex;gap:16px;align-items:flex-end}
+.candles.l{left:3vw}.candles.r{right:3vw}
+.candles i{position:relative;display:block;width:12px;background:linear-gradient(90deg,#9c8a6c,#efe2c4,#9c8a6c);border-radius:2px}
+.candles i:nth-child(1){height:70px}.candles i:nth-child(2){height:46px}.candles i:nth-child(3){height:58px}
+.candles i::after{content:'';position:absolute;left:50%;top:-18px;width:10px;height:18px;transform:translateX(-50%);border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:radial-gradient(circle at 50% 70%,#fff6c8,#ffb340 45%,#ff4a1a 75%,transparent 80%);box-shadow:0 0 24px 8px rgba(255,140,40,.35);animation:flick .18s infinite alternate}
+@keyframes flick{from{transform:translateX(-50%) scale(1,1)}to{transform:translateX(-52%) scale(.92,1.08)}}
+@media (max-width:900px){.candles{display:none}}
+
+.screen{position:fixed;inset:0;z-index:2;display:none;flex-direction:column;align-items:center;justify-content:center;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);overflow-y:auto}
+.screen.on{display:flex}
+.btn{border:1px solid rgba(216,179,91,.34);background:linear-gradient(180deg,rgba(46,24,34,.92),rgba(20,10,16,.96));padding:8px 13px;border-radius:11px;min-height:38px;font-weight:600;font-size:13px;box-shadow:inset 0 1px 0 rgba(255,240,210,.09),0 4px 14px rgba(0,0,0,.45);transition:transform .12s,filter .15s,border-color .15s,box-shadow .15s}
+.btn:active{transform:scale(.97)}
+.btn:hover{filter:brightness(1.16);border-color:rgba(250,227,159,.55)}
+.btn.gold{background:linear-gradient(180deg,#f7dc8d,#cfa242 62%,#9c721f);color:#1d1004;border-color:#fce7a8;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 4px 16px rgba(216,179,91,.28)}
+.btn.danger{background:linear-gradient(180deg,#e52442,#8c0b1e);border-color:#ff6e80;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.6);box-shadow:inset 0 1px 0 rgba(255,180,190,.28),0 4px 16px rgba(214,27,57,.32)}
+.btn.big{font-size:16px;padding:12px 18px;min-height:48px;border-radius:13px}
+.btn:disabled{opacity:.32;pointer-events:none}
+.chip{border:1px solid var(--line);background:rgba(16,8,14,.62);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-radius:999px;padding:5px 12px;font-size:12px;white-space:nowrap;transition:filter .15s,border-color .15s}
+.chip:hover{filter:brightness(1.18);border-color:var(--gold2)}
+.ib{width:32px;height:32px;border-radius:9px;border:1px solid var(--line);background:rgba(18,10,16,.66);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;font-size:14px;flex:none;transition:transform .12s,border-color .15s,background .15s}
+.ib:hover{border-color:var(--gold2);background:rgba(42,20,30,.75)}
+.ib:active{transform:scale(.94)}
+.ib.off{opacity:.4}
+
+/* Menu */
+.menuwrap{width:min(92vw,440px);display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:12px 0}
+.logo{width:min(108px,22vw);height:min(108px,22vw);filter:drop-shadow(0 0 22px rgba(255,40,65,.55));animation:breathe 4s ease-in-out infinite}
+@keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
+.th-title{margin:2px 0 0;font-family:'Noto Serif Thai',serif;font-weight:800;font-size:clamp(30px,8.5vw,48px);line-height:1.12;background:linear-gradient(180deg,#fff7d6,#e2be68 55%,#966820);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 12px rgba(214,27,57,.52))}
+.en-title{font-family:Cinzel,serif;font-weight:800;letter-spacing:.38em;font-size:clamp(12px,3.2vw,16px);color:#ff6577;text-shadow:0 0 14px rgba(255,35,60,.75);margin-left:.38em}
+.tagline{color:var(--muted);font-size:13px;margin:4px 0 10px;line-height:1.5}
+.menubtns{display:flex;flex-direction:column;gap:9px;width:100%}
+#mResume{display:flex;flex-direction:column;gap:6px}
+.menufoot{display:flex;gap:8px;margin-top:10px}
+
+/* Panels */
+.panelBox{width:min(94vw,600px);max-height:94dvh;overflow:auto;background:linear-gradient(180deg,rgba(32,14,24,.92),rgba(10,5,10,.96));backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(216,179,91,.55);border-radius:20px;padding:18px;box-shadow:0 16px 50px rgba(0,0,0,.7),0 0 60px rgba(190,20,45,.25)}
+.panelBox h2{margin:0 0 8px;font-family:'Noto Serif Thai',serif;color:var(--gold2);text-align:center;font-size:20px}
+.lbl{display:block;font-size:12px;color:var(--muted);margin:10px 0 5px}
+input[type=text],#inName,#inCode{width:100%;padding:10px 12px;border-radius:11px;border:1px solid var(--line);background:rgba(10,5,9,.85);color:var(--ink);font-size:16px;outline:none;transition:border-color .15s,box-shadow .15s}
+input[type=text]:focus,#inName:focus,#inCode:focus{border-color:var(--gold2);box-shadow:0 0 0 2px rgba(250,227,159,.22)}
+#inCode{text-transform:uppercase;letter-spacing:.35em;font-family:Cinzel,serif;font-weight:800;text-align:center}
+#avGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.av{border:1px solid var(--line);background:rgba(12,6,12,.55);border-radius:12px;padding:7px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;transition:transform .12s,border-color .15s,background .15s}
+.av:hover{background:rgba(38,18,28,.65)}
+.av b{font-size:24px}
+.av.sel{border-color:var(--gold2);background:rgba(56,30,36,.72);box-shadow:0 0 0 2px var(--gold2),0 0 16px rgba(250,227,159,.3)}
+#pCountGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.pcnt{border:1px solid var(--line);background:rgba(12,6,12,.55);border-radius:12px;padding:8px 6px;text-align:center;transition:border-color .15s,background .15s}
+.pcnt:hover{background:rgba(38,18,28,.65)}
+.pcnt b{display:block;color:var(--gold2);font-size:15px}
+.pcnt small{color:var(--muted);font-size:11px}
+.pcnt.sel{border-color:var(--gold2);background:rgba(56,30,36,.72);box-shadow:0 0 0 2px var(--gold2)}
+#diffGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+.df{border:1px solid var(--line);background:rgba(12,6,12,.55);border-radius:12px;padding:8px 10px;text-align:left;transition:border-color .15s,background .15s}
+.df:hover{background:rgba(38,18,28,.65)}
+.df b{display:block;color:var(--gold2);font-size:13px}.df small{color:var(--muted);font-size:11px}
+.df.sel{border-color:#ff6577;background:rgba(68,16,28,.68);box-shadow:0 0 0 2px #ff6577}
+.row{display:flex;gap:8px;margin-top:12px}.row>*{flex:1}
+.lobbyGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:560px){.lobbyGrid{grid-template-columns:1fr}}
+.lcard{border:1px solid var(--line);border-radius:14px;padding:12px;background:rgba(10,5,10,.52);display:flex;flex-direction:column;gap:8px}
+.lcard h3{margin:0;color:var(--gold2);font-family:'Noto Serif Thai',serif;font-size:16px}
+.lcard p{margin:0;color:var(--muted);font-size:12px}
+.code{font-family:Cinzel,serif;font-weight:800;font-size:32px;letter-spacing:.28em;text-align:center;color:#fff;text-shadow:0 0 18px #ff2545}
+.status{margin:10px 0;min-height:20px;text-align:center;color:var(--gold2);font-size:13px}
+.roomPlayers{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:4px}
+.rp{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.06);font-size:12px}
+
+/* ==================== GAME SCREEN: STRICT SINGLE-VIEWPORT FIT ==================== */
+#scr-game{justify-content:flex-start;overflow:hidden;height:100dvh;max-height:100dvh}
+.topbar{width:100%;display:flex;align-items:center;gap:6px;padding:4px 10px;height:42px;flex:none;border-bottom:1px solid rgba(216,179,91,.18);background:rgba(10,5,10,.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.tb-title{font-family:'Noto Serif Thai',serif;font-weight:800;color:var(--gold2);font-size:14px;white-space:nowrap}
+.tb-round{font-family:Cinzel,serif;font-size:11px;font-weight:700;color:#ff9aa6;background:rgba(214,27,57,.18);border:1px solid rgba(255,95,115,.35);border-radius:999px;padding:2px 8px;white-space:nowrap}
+.tb-board{font-size:11px;color:var(--gold2);background:rgba(216,179,91,.14);border:1px solid rgba(216,179,91,.34);border-radius:999px;padding:2px 9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:190px}
+.sp{flex:1}
+
+.arena{flex:1;width:100%;min-height:0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:5px;padding:5px 7px 6px;overflow:hidden}
+
+/* Players + Clock Bar */
+.vsbar{width:min(100%,640px);flex:none;display:flex;flex-direction:column;gap:4px}
+.vsbar.p2{display:grid;grid-template-columns:1fr auto 1fr;gap:6px;align-items:stretch}
+.vsbar.multi .clock{flex-direction:row;gap:8px;padding:4px 12px;min-width:0;justify-content:center}
+.vsbar.multi .clock .ct{font-size:18px}
+.pgrid{display:grid;gap:4px;width:100%}
+.pgrid.n3{grid-template-columns:repeat(3,1fr)}
+.pgrid.n4{grid-template-columns:repeat(2,1fr)}
+
+.pcard{position:relative;display:flex;align-items:center;gap:7px;padding:5px 8px;border-radius:12px;border:1px solid rgba(216,179,91,.24);background:linear-gradient(180deg,rgba(26,13,21,.86),rgba(12,6,11,.92));backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);min-width:0;transition:box-shadow .25s,border-color .25s,opacity .25s,transform .2s}
+.vsbar.p2 .pcard.op{flex-direction:row-reverse;text-align:right}
+.pcard.act{border-color:var(--gold2);background:linear-gradient(180deg,rgba(48,22,32,.92),rgba(18,8,14,.95));box-shadow:0 0 0 1px var(--gold2),0 4px 18px rgba(250,227,159,.24)}
+.pcard.out{opacity:.4;filter:grayscale(.75)}
+.pav{width:30px;height:30px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;background:radial-gradient(circle at 35% 30%,#5a2132,#14070d);border:1.5px solid var(--gold);box-shadow:0 2px 6px rgba(0,0,0,.5)}
+.pinfo{min-width:0;flex:1}
+.pname{font-weight:700;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.15}
+.pmeta{display:flex;gap:3px;align-items:center;font-size:10px;color:var(--muted);margin-top:2px;flex-wrap:nowrap}
+.vsbar.p2 .pcard.op .pmeta{justify-content:flex-end}
+.pip{width:9px;height:9px;border-radius:50%;border:1px solid var(--gold);background:rgba(0,0,0,.35);flex:none}
+.pip.on{background:radial-gradient(circle at 35% 30%,#fff9d8,#e0b653);box-shadow:0 0 7px rgba(246,220,148,.85)}
+.badge{font-size:9px;padding:1px 6px;border-radius:999px;background:linear-gradient(90deg,#7a1023,#4e0916);border:1px solid rgba(255,110,130,.35);color:#ffdbe0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:78px}
+.badge:empty{display:none}
+.cdot{position:absolute;top:4px;right:4px;width:6px;height:6px;border-radius:50%;background:#2ecc71;box-shadow:0 0 5px #2ecc71}
+.vsbar.p2 .pcard.op .cdot{left:4px;right:auto}
+.cdot.off{background:#e0213d;box-shadow:0 0 5px #e0213d}
+
+.clock{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:3px 10px;border-radius:12px;border:1px solid rgba(216,179,91,.34);background:linear-gradient(180deg,rgba(20,10,16,.88),rgba(8,4,8,.95));backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);min-width:82px;box-shadow:inset 0 1px 0 rgba(255,240,200,.08)}
+.ct{font-family:Cinzel,serif;font-variant-numeric:tabular-nums;font-size:21px;font-weight:800;color:var(--gold2);line-height:1.05;letter-spacing:.04em}
+.cl{font-size:10px;color:var(--muted);white-space:nowrap}
+.clock.warn{border-color:#ffb347}
+.clock.warn .ct{color:#ffb347;animation:beat 1s infinite}
+.clock.urgent{border-color:#ff3550;box-shadow:0 0 20px rgba(255,35,65,.5)}
+.clock.urgent .ct{color:#ff455e;animation:beat .5s infinite;text-shadow:0 0 14px #ff0030}
+@keyframes beat{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+
+/* Board Wrapper + Pixel-Perfect Shared Coordinate Layer (#boardInner) */
+#boardWrap{flex:1;min-height:0;min-width:0;width:100%;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:5px}
+#board{position:relative;width:var(--bw,var(--bs));height:var(--bh,var(--bs));--pad:18px;--cs:40px;border-radius:16px;background:linear-gradient(145deg,#241520,#0b060d 62%,#060309);box-shadow:0 0 0 1.5px rgba(250,227,159,.45),0 0 0 4px #120910,0 0 0 6px var(--gold),0 18px 46px rgba(0,0,0,.88),0 0 65px rgba(200,24,52,.24);touch-action:none;flex:none}
+#board.react{animation:react .35s}
+@keyframes react{50%{box-shadow:0 0 0 1.5px #fff,0 0 0 4px #120910,0 0 0 6px #fae39f,0 18px 46px rgba(0,0,0,.88),0 0 95px rgba(255,48,74,.55)}}
+#board.frozen{box-shadow:0 0 0 1.5px #ff9aa8,0 0 0 4px #120910,0 0 0 6px #ff3550,0 18px 46px rgba(0,0,0,.88),0 0 95px rgba(255,24,56,.52)}
+
+/* Shared inner box guarantees #grid, #paths (SVG), and #stones have 100% identical width & height on EVERY browser! */
+#boardInner{position:absolute;inset:var(--pad);border-radius:8px;overflow:visible;background:#070309;box-shadow:inset 0 0 0 1px rgba(216,179,91,.28)}
+#grid,#paths,#stones{position:absolute;top:0;left:0;width:100%;height:100%}
+#grid{display:grid;grid-template:repeat(7,1fr)/repeat(7,1fr);border-radius:8px;overflow:hidden;gap:0}
+
+/* Playable Cells: warm luminous obsidian-slate tile with clear beveled edge */
+.cell{position:relative;background:radial-gradient(circle at 50% 36%,#312230,#1c1320 76%,#140d18 100%);box-shadow:inset 0 0 0 1.5px #09040b,inset 0 0 0 2.5px rgba(216,179,91,.30),inset 0 2px 5px rgba(255,235,195,.07),inset 0 -3px 6px rgba(0,0,0,.55);transition:background .15s,box-shadow .15s}
+.cell.can{background:radial-gradient(circle at 50% 45%,#4b1e30,#260e18 82%);box-shadow:inset 0 0 0 1.5px #09040b,inset 0 0 0 2.5px rgba(250,227,159,.78),inset 0 0 12px rgba(255,95,120,.32)}
+.cell.can::after{content:'';position:absolute;left:50%;top:50%;width:22%;height:22%;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,#ffe9a8,rgba(255,110,125,.55));box-shadow:0 0 8px rgba(250,227,159,.65)}
+
+/* Void / Blocked Cells: unmistakable sealed crimson-obsidian chasm with hatch + X emblem */
+.cell.void{background:repeating-linear-gradient(135deg,rgba(195,24,52,.22) 0 5px,rgba(5,2,7,.95) 5px 11px),#050207;box-shadow:inset 0 0 0 1.5px #050207,inset 0 0 10px rgba(0,0,0,.95);pointer-events:none}
+.cell.void::before{content:'';position:absolute;inset:12%;border:1px dashed rgba(235,70,95,.46);border-radius:4px}
+.cell.void::after{content:'✕';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:calc(var(--cs)*.36);font-weight:800;color:rgba(255,96,118,.52);text-shadow:0 1px 4px #000}
+
+/* SVG Paths: crisp vector conduit snapped to exact cell centers */
+#paths{display:block;pointer-events:none;overflow:visible;z-index:2}
+#paths polyline{fill:none;stroke-linecap:round;stroke-linejoin:round}
+#paths .headdot{animation:hd .95s ease-in-out infinite}
+@keyframes hd{50%{opacity:.35}}
+
+#stones{display:grid;grid-template:repeat(7,1fr)/repeat(7,1fr);pointer-events:none;z-index:3}
+.st{position:relative}
+.st>i{position:absolute;inset:11%;border-radius:50%;display:none;align-items:center;justify-content:center;font-style:normal;font-weight:800;font-family:Cinzel,serif;font-size:calc(var(--cs)*.43);color:var(--tc);background:radial-gradient(circle at 32% 26%,rgba(255,255,255,.92) 0 7%,rgba(255,255,255,.15) 18%,rgba(255,255,255,0) 34%),radial-gradient(circle at 50% 62%,var(--c) 0 54%,var(--cd) 100%);box-shadow:0 4px 8px rgba(0,0,0,.8),inset 0 -3px 7px rgba(0,0,0,.5),inset 0 1.5px 2px rgba(255,255,255,.35),0 0 12px var(--c)}
+.st.on>i{display:flex}
+.st.preset>i{box-shadow:0 0 0 2.5px #fae39f,0 0 0 4px rgba(15,6,12,.85),0 4px 8px rgba(0,0,0,.8),inset 0 -3px 7px rgba(0,0,0,.45),0 0 14px var(--c)}
+.st.drop>i{animation:drop .38s cubic-bezier(.2,1.5,.4,1)}
+@keyframes drop{0%{transform:scale(1.6) translateY(-25%);opacity:0}60%{transform:scale(.92)}100%{transform:scale(1);opacity:1}}
+.st.pend>i{outline:2.5px dashed var(--gold2);outline-offset:2px;animation:pp 1s infinite}
+@keyframes pp{50%{outline-color:transparent}}
+.st.last>i::after{content:'';position:absolute;inset:-14%;border-radius:50%;border:2px solid rgba(250,227,159,.9);animation:ring 1.8s ease-out infinite}
+@keyframes ring{0%{transform:scale(.85);opacity:1}100%{transform:scale(1.28);opacity:0}}
+.st.single>i::before{content:'';position:absolute;inset:-9%;border-radius:50%;border:2px dashed var(--c);opacity:.82}
+
+.coordT,.coordL{position:absolute;display:flex;font-family:Cinzel,serif;font-weight:700;font-size:max(9px,calc(var(--cs)*.24));color:rgba(216,179,91,.62);pointer-events:none}
+.coordT{left:var(--pad);right:var(--pad);top:0;height:var(--pad);align-items:center}
+.coordL{top:var(--pad);bottom:var(--pad);left:0;width:var(--pad);flex-direction:column;justify-content:center}
+.coordT span{flex:1;text-align:center}
+.coordL span{flex:1;display:flex;align-items:center;justify-content:center}
+
+/* Controls Area: Compact, glass card feel, zero clipping */
+#ctrl{width:min(100%,640px);flex:none;max-height:42dvh;overflow-y:auto}
+.cpane{display:none;flex-direction:column;gap:5px;padding:7px 8px;border-radius:14px;border:1px solid rgba(216,179,91,.22);background:linear-gradient(180deg,rgba(24,12,20,.82),rgba(11,6,11,.9));backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.cpane.on{display:flex;animation:fin .2s}
+@keyframes fin{from{opacity:0;transform:translateY(4px)}}
+.hint{font-size:12px;color:var(--gold2);text-align:center;line-height:1.25;min-height:15px;font-weight:600}
+#palette{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.pb{position:relative;height:clamp(30px,7.2vw,38px);border-radius:10px;border:1px solid rgba(216,179,91,.26);background:rgba(10,5,10,.58);display:flex;align-items:center;justify-content:center;transition:transform .12s,box-shadow .18s,border-color .15s,background .15s;padding:0}
+.pb:hover{background:rgba(36,18,28,.75);border-color:rgba(250,227,159,.5)}
+.pb .gem{width:min(68%,28px);aspect-ratio:1;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:Cinzel,serif;font-weight:800;font-size:12px;color:var(--tc);background:radial-gradient(circle at 32% 26%,rgba(255,255,255,.9) 0 7%,rgba(255,255,255,0) 30%),radial-gradient(circle at 50% 62%,var(--c) 0 54%,var(--cd) 100%);box-shadow:0 2px 5px rgba(0,0,0,.75),0 0 7px var(--c)}
+.pb .cnt{position:absolute;right:2px;bottom:0;font-size:8px;color:var(--gold2);letter-spacing:-1px}
+.pb.sel{border-color:var(--gold2);background:rgba(48,24,34,.85);box-shadow:0 0 0 2px var(--gold2),0 0 14px var(--c);transform:translateY(-2px)}
+.pb.off{opacity:.2;filter:grayscale(.85)}
+.btnrow{display:flex;gap:5px}.btnrow>.btn{flex:1;padding:6px 6px;font-size:12px;min-height:34px}
+.waitbox{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px;border-radius:12px;background:rgba(0,0,0,.28);text-align:center}
+.spinner{width:24px;height:24px;border-radius:50%;border:3px solid rgba(216,179,91,.2);border-top-color:#ff3550;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#waitText{font-weight:700;color:var(--gold2);font-size:13px}
+#waitSub{font-size:11px;color:var(--muted)}
+#proofChips{display:flex;flex-wrap:wrap;gap:4px;justify-content:center}
+.pc{display:flex;align-items:center;gap:4px;padding:2px 8px 2px 3px;border-radius:999px;border:1px solid var(--line);background:rgba(10,5,10,.6);font-size:11px;transition:border-color .15s,box-shadow .15s}
+.pc .gem{width:20px;height:20px;font-size:10px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-family:Cinzel,serif;font-weight:800;color:var(--tc);background:radial-gradient(circle at 34% 28%,rgba(255,255,255,.88) 0 6%,rgba(255,255,255,0) 28%),radial-gradient(circle at 50% 62%,var(--c) 0 52%,var(--cd) 100%)}
+.pc.cur{border-color:var(--gold2);box-shadow:0 0 0 2px var(--gold2)}
+.pc.ok{border-color:#2ecc71}.pc.ok .lenv{color:#7dffb0}
+.lenbar{display:flex;gap:3px;justify-content:center;align-items:center;font-size:11px;color:var(--muted)}
+.lenbar i{width:18px;height:7px;border-radius:3px;background:rgba(255,255,255,.12)}
+.lenbar i.on{background:var(--c,#d8b35b);box-shadow:0 0 7px var(--c,#d8b35b)}
+.resbox{border:1px solid rgba(216,179,91,.55);border-radius:12px;padding:10px;background:linear-gradient(rgba(44,14,24,.9),rgba(12,5,10,.96));text-align:center;display:flex;flex-direction:column;gap:4px}
+.resbox h3{margin:0;font-family:'Noto Serif Thai',serif;font-size:18px;color:var(--gold2)}
+.resbox .rs{font-size:12px}
+.resbox .sc{font-family:Cinzel,serif;font-size:18px;font-weight:800;color:#fff}
+.resbox .an{font-size:11px;color:var(--muted)}
+.resbox.win h3{color:#ffe494;text-shadow:0 0 14px rgba(255,205,85,.65)}
+.resbox.lose h3{color:#ff7282}
+#chooseBtns{display:grid;grid-template-columns:repeat(2,1fr);gap:5px;width:100%}
+
+/* Landscape / Desktop 3-Column Layout: ZERO overflow */
+@media (orientation:landscape) and (min-width:640px){
+  .arena{flex-direction:row;align-items:stretch;justify-content:center;gap:12px;padding:8px 12px 10px}
+  .vsbar,.vsbar.p2{width:clamp(170px,21vw,230px);flex:none;display:flex;flex-direction:column;justify-content:center;gap:7px}
+  .vsbar.p2 .pcard.op{flex-direction:row;text-align:left}
+  .vsbar.p2 .pcard.op .pmeta{justify-content:flex-start}
+  .vsbar.p2 .pcard.op .cdot{right:4px;left:auto}
+  .pgrid.n3,.pgrid.n4{grid-template-columns:1fr;gap:6px}
+  .vsbar.multi .clock{flex-direction:column;gap:2px;padding:9px}
+  .vsbar.multi .clock .ct,.clock .ct{font-size:28px}
+  .clock{padding:9px}
+  #boardWrap{flex:1;min-width:0;min-height:0;height:100%}
+  #ctrl{width:clamp(220px,27vw,295px);flex:none;max-height:100%;align-self:center;overflow-y:auto}
+  #palette{grid-template-columns:repeat(5,1fr)}
+  .pb{height:38px}
+  .btnrow{flex-wrap:wrap}
+}
+@media (max-width:480px){
+  .tb-title{display:none}
+  .tb-board{max-width:135px}
+}
+@media (orientation:landscape) and (max-height:480px){
+  .topbar{height:34px}
+  .tb-title{display:none}
+  .pav{width:24px;height:24px;font-size:13px}
+  .pb{height:30px}
+  .pb .gem{width:22px;font-size:11px}
+}
+
+/* Modals, FX, Toast, Error */
+#overlay{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;background:rgba(5,2,6,.82);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);padding:10px}
+#overlay.on{display:flex}
+.modal{width:min(94vw,600px);max-height:90dvh;overflow:auto;background:linear-gradient(180deg,#200e17,#0b050a);border:1px solid rgba(216,179,91,.6);border-radius:20px;padding:18px;box-shadow:0 20px 60px rgba(0,0,0,.8),0 0 70px rgba(190,20,45,.32);animation:pop .25s cubic-bezier(.2,1.4,.4,1)}
+@keyframes pop{from{transform:scale(.88);opacity:0}}
+.modal h2{margin:0 0 8px;font-family:'Noto Serif Thai',serif;color:var(--gold2);text-align:center;font-size:20px}
+.modal h3{color:#ff8a96;margin:12px 0 4px;font-family:'Noto Serif Thai',serif;font-size:15px}
+.modal p,.modal li{font-size:13px;line-height:1.6;color:#ece0cf;-webkit-user-select:text;user-select:text}
+.modal ul{padding-left:18px;margin:4px 0}
+.vs{display:flex;align-items:center;justify-content:space-around;gap:8px;margin:12px 0;flex-wrap:wrap}
+.vs .pp{display:flex;flex-direction:column;align-items:center;gap:4px;font-weight:700;min-width:86px;text-align:center;font-size:13px}
+.vs .pp .pav{width:56px;height:56px;font-size:30px}
+.vs .x{font-family:Cinzel,serif;font-size:28px;color:#ff3550;text-shadow:0 0 18px #ff0030;font-weight:800}
+.quote{font-family:'Noto Serif Thai',serif;text-align:center;color:#ffb4bc;font-style:italic;font-size:14px}
+.trophy{font-size:60px;text-align:center;animation:breathe 2s infinite;filter:drop-shadow(0 0 20px gold)}
+.tests{font-family:ui-monospace,monospace;font-size:12px;line-height:1.55;max-height:50dvh;overflow:auto;background:rgba(0,0,0,.48);padding:10px;border-radius:11px;border:1px solid var(--line)}
+.tests .ok{color:#7dffb0}.tests .bad{color:#ff6a7a}
+
+#fx{position:fixed;inset:0;z-index:60;pointer-events:none;display:none;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:20px}
+#fx.on{display:flex;animation:fxbg 2.3s ease forwards}
+@keyframes fxbg{0%{background:rgba(120,0,20,0)}10%{background:rgba(120,0,20,.55)}80%{background:rgba(60,0,10,.4);opacity:1}100%{opacity:0}}
+#fx.good{animation-name:fxg}
+@keyframes fxg{0%{background:rgba(120,90,0,0)}10%{background:rgba(110,80,10,.5)}80%{opacity:1}100%{opacity:0}}
+#fxBig{font-family:'Noto Serif Thai',serif;font-size:clamp(32px,10vw,84px);font-weight:800;color:#fff;text-shadow:0 0 20px #ff2545,0 0 60px #ff0030;animation:slam .55s cubic-bezier(.2,1.6,.4,1)}
+#fx.good #fxBig{text-shadow:0 0 20px #ffd060,0 0 60px #ffb000}
+#fxSub{margin-top:8px;font-size:clamp(13px,3.6vw,20px);color:#ffe3e6;text-shadow:0 2px 6px #000}
+@keyframes slam{0%{transform:scale(2.8);opacity:0}100%{transform:scale(1);opacity:1}}
+#toast{position:fixed;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:70;display:flex;flex-direction:column;gap:5px;align-items:center;pointer-events:none;width:min(92vw,440px)}
+.tst{padding:8px 14px;border-radius:11px;background:rgba(20,9,15,.95);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid var(--gold);font-size:13px;animation:fin .2s;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.65)}
+.tst.bad{border-color:#ff3550;color:#ffd0d6}.tst.warn{border-color:#ffb347}
+#err{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.88);display:flex;align-items:center;justify-content:center;padding:20px}
+#err .modal{text-align:center}
+</style>
+</head>
+<body>
+<noscript><p style="padding:20px;color:#fff">กรุณาเปิดใช้งาน JavaScript เพื่อเล่นพันธสัญญาปีศาจ</p></noscript>
+
+<div id="bg" aria-hidden="true">
+  <div class="spot"></div>
+  <div class="arch a1"></div>
+  <div class="arch a2"></div>
+  <svg class="devilBg" viewBox="0 0 200 150">
+    <path d="M74 52C60 42 50 22 55 2C63 22 72 32 86 38Z M126 52C140 42 150 22 145 2C137 22 128 32 114 38Z M100 30C80 30 69 45 69 63C69 77 76 88 86 94L60 102C35 110 18 126 12 150L188 150C182 126 165 110 140 102L114 94C124 88 131 77 131 63C131 45 120 30 100 30Z" fill="#000"/>
+    <ellipse class="eye" cx="89" cy="63" rx="6.5" ry="2.6" fill="#ff2a3a"/>
+    <ellipse class="eye" cx="111" cy="63" rx="6.5" ry="2.6" fill="#ff2a3a"/>
+  </svg>
+  <div id="embers"></div>
+  <div class="candles l"><i></i><i></i><i></i></div>
+  <div class="candles r"><i></i><i></i><i></i></div>
+</div>
+
+<section id="scr-menu" class="screen on">
+  <div class="menuwrap">
+    <svg class="logo" viewBox="0 0 120 120" aria-label="ตราสัญลักษณ์พันธสัญญาปีศาจ">
+      <defs>
+        <radialGradient id="lg" cx="50%" cy="45%"><stop offset="0" stop-color="#5a0b18"/><stop offset="1" stop-color="#0a0306"/></radialGradient>
+        <linearGradient id="lgold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3c4"/><stop offset=".6" stop-color="#d4af5a"/><stop offset="1" stop-color="#7a5418"/></linearGradient>
+      </defs>
+      <path d="M30 30C22 18 22 6 28 0C30 12 36 20 44 25Z M90 30C98 18 98 6 92 0C90 12 84 20 76 25Z" fill="url(#lgold)"/>
+      <circle cx="60" cy="64" r="50" fill="url(#lg)" stroke="url(#lgold)" stroke-width="3"/>
+      <circle cx="60" cy="64" r="42" fill="none" stroke="#d4af5a" stroke-width="1" stroke-dasharray="2 4" opacity=".7"/>
+      <g stroke="#d4af5a" stroke-width=".8" opacity=".55"><path d="M36 40H84V88H36Z M52 40V88 M68 40V88 M36 56H84 M36 72H84" fill="none"/></g>
+      <path d="M44 48V64H60V80H76" fill="none" stroke="#ff3045" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="44" cy="48" r="6" fill="#e0213d" stroke="#fff3c4" stroke-width="1.5"/>
+      <circle cx="76" cy="80" r="6" fill="#e0213d" stroke="#fff3c4" stroke-width="1.5"/>
+      <circle cx="76" cy="48" r="5" fill="#2a5bea" stroke="#fff3c4" stroke-width="1.2"/>
+      <circle cx="44" cy="80" r="5" fill="#d8b032" stroke="#fff3c4" stroke-width="1.2"/>
+    </svg>
+    <h1 class="th-title">พันธสัญญาปีศาจ</h1>
+    <div class="en-title">INFERNAL NEXUS</div>
+    <p class="tagline">ดวลปัญญา 2–4 คน · คลังกระดานสุ่ม 100 แบบ (หลากขนาด &amp; รูปร่างแปลกใหม่)<br>เชื่อมหินคู่สีให้ครบ หรือจับผิดกระดานที่เป็นไปไม่ได้</p>
+    <div class="menubtns">
+      <button class="btn gold big" id="mSolo">🤖 ดวลกับบอทปีศาจ (2–4 คน)</button>
+      <button class="btn big" id="mOnline">🌐 ดวลออนไลน์ P2P (2–4 คน)</button>
+      <div id="mResume"></div>
+      <button class="btn" id="mHelp">📜 วิธีเล่น & กติกา 2–4 คน</button>
+    </div>
+    <div class="menufoot">
+      <button class="chip" id="mBgm">🎵 BGM: เปิด</button>
+      <button class="chip" id="mSfx">🔊 เสียงเอฟเฟกต์: เปิด</button>
+    </div>
+  </div>
+</section>
+
+<section id="scr-setup" class="screen">
+  <div class="panelBox">
+    <h2 id="setupTitle">เลือกผู้เข้าแข่งขัน</h2>
+    <label class="lbl" for="inName">ฉายาของคุณ (ไม่เกิน 16 ตัวอักษร)</label>
+    <input id="inName" type="text" maxlength="16" autocomplete="off">
+    <label class="lbl">อวตาร</label>
+    <div id="avGrid"></div>
+    <div id="pCountBox">
+      <label class="lbl">จำนวนผู้เข้าแข่งขัน</label>
+      <div id="pCountGrid"></div>
+    </div>
+    <div id="diffBox">
+      <label class="lbl">ระดับฝีมือของบอทปีศาจ</label>
+      <div id="diffGrid"></div>
+    </div>
+    <div class="row">
+      <button class="btn" id="setupBack">ย้อนกลับ</button>
+      <button class="btn gold" id="setupGo">เข้าสู่ห้องโถง</button>
+    </div>
+  </div>
+</section>
+
+<section id="scr-lobby" class="screen">
+  <div class="panelBox">
+    <h2>ห้องโถงออนไลน์ (2–4 คน)</h2>
+    <div class="lobbyGrid">
+      <div class="lcard">
+        <h3>สร้างห้อง</h3>
+        <p>เลือกจำนวนผู้เล่นสูงสุดแล้วส่งรหัสห้องให้เพื่อนเข้าร่วม</p>
+        <div class="row" style="margin-top:0" id="lCapRow">
+          <button class="btn" data-cap="2">2 คน</button>
+          <button class="btn" data-cap="3">3 คน</button>
+          <button class="btn" data-cap="4">4 คน</button>
+        </div>
+        <button class="btn gold" id="lCreate">สร้างห้องใหม่</button>
+        <div id="hostBox" hidden>
+          <div class="code" id="hostCode">-----</div>
+          <div class="roomPlayers" id="roomPlayers"></div>
+          <div class="row" style="margin-top:6px">
+            <button class="btn" id="lCopy">คัดลอกลิงก์</button>
+            <button class="btn" id="lShare">แชร์</button>
+          </div>
+          <button class="btn gold" id="lStartNow" style="width:100%;margin-top:6px" disabled>เริ่มเกมเลย (รอผู้เล่น ≥ 2 คน)</button>
+        </div>
+      </div>
+      <div class="lcard">
+        <h3>เข้าร่วมห้อง</h3>
+        <p>ใส่รหัสห้อง 5 ตัวที่ได้รับจากโฮสต์</p>
+        <input id="inCode" type="text" maxlength="5" placeholder="XXXXX" autocomplete="off">
+        <button class="btn gold" id="lJoin">เข้าร่วม</button>
+      </div>
+    </div>
+    <div id="lobbyStatus" class="status"></div>
+    <button class="btn" id="lBack" style="width:100%">กลับเมนูหลัก</button>
+  </div>
+</section>
+
+<section id="scr-game" class="screen">
+  <header class="topbar">
+    <button class="ib" id="gExit" title="ออกจากเกม">✕</button>
+    <div class="tb-title">พันธสัญญาปีศาจ</div>
+    <div class="tb-round" id="gRound"></div>
+    <div class="tb-board" id="gBoard" title="กระดานประจำรอบนี้"></div>
+    <button class="chip" id="gRoom" hidden></button>
+    <div class="sp"></div>
+    <button class="ib" id="gBgm" title="เพลงประกอบ">🎵</button>
+    <button class="ib" id="gSfx" title="เสียงเอฟเฟกต์">🔊</button>
+    <button class="ib" id="gHelp" title="วิธีเล่น">?</button>
+  </header>
+  <div class="arena">
+    <div class="vsbar" id="vsbar"></div>
+    <div id="boardWrap">
+      <div id="board">
+        <div class="coordT" id="coordT"></div>
+        <div class="coordL" id="coordL"></div>
+        <div id="boardInner">
+          <div id="grid"></div>
+          <svg id="paths" viewBox="0 0 700 700" preserveAspectRatio="none"></svg>
+          <div id="stones"></div>
+        </div>
+      </div>
+    </div>
+    <div id="ctrl">
+      <div class="cpane" data-p="place">
+        <div class="hint" id="placeHint"></div>
+        <div id="palette"></div>
+        <div class="btnrow"><button class="btn danger" id="btnChallenge">⚠ ประกาศว่าเป็นไปไม่ได้</button></div>
+        <div class="btnrow">
+          <button class="btn" id="btnCancel">ยกเลิกการวาง</button>
+          <button class="btn gold" id="btnConfirm">ยืนยันการวาง</button>
+        </div>
+      </div>
+      <div class="cpane" data-p="proof">
+        <div class="hint" id="proofHint"></div>
+        <div class="lenbar" id="lenbar"></div>
+        <div id="proofChips"></div>
+        <div class="btnrow">
+          <button class="btn" id="pUndo">↶ ย้อนช่อง</button>
+          <button class="btn" id="pClear">ล้างสีนี้</button>
+          <button class="btn" id="pReset">เริ่มใหม่</button>
+        </div>
+        <div class="btnrow">
+          <button class="btn" id="pGiveup">ยอมแพ้</button>
+          <button class="btn gold" id="pSubmit">ส่งหลักฐาน</button>
+        </div>
+      </div>
+      <div class="cpane" data-p="wait">
+        <div class="waitbox">
+          <div class="spinner"></div>
+          <div id="waitText"></div>
+          <div id="waitSub"></div>
+          <button class="btn danger" id="btnOpenChallenge" hidden style="width:100%;margin-top:4px">⚠ ค้านว่าเป็นไปไม่ได้ (สิทธิ์ค้านร่วม)</button>
+        </div>
+      </div>
+      <div class="cpane" data-p="choose">
+        <div class="waitbox">
+          <div id="chooseText" style="font-weight:700;color:var(--gold2);font-size:13px"></div>
+          <div id="chooseSub" style="font-size:11px;color:var(--muted)"></div>
+          <div id="chooseBtns"></div>
+        </div>
+      </div>
+      <div class="cpane" data-p="result">
+        <div class="resbox" id="resBox">
+          <h3 id="resTitle"></h3>
+          <div class="rs" id="resReason"></div>
+          <div class="sc" id="resScore"></div>
+          <div class="an" id="resAnalysis"></div>
+          <div class="btnrow">
+            <button class="btn" id="resView">สลับมุมมองเส้นทาง</button>
+            <button class="btn gold" id="resNext">รอบถัดไป</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div id="overlay"><div class="modal" id="modal"></div></div>
+<div id="fx"><div id="fxBig"></div><div id="fxSub"></div></div>
+<div id="toast"></div>
+<div id="err" hidden>
+  <div class="modal">
+    <h2>เกิดข้อผิดพลาดที่ไม่คาดคิด</h2>
+    <p id="errMsg">ระบบพบปัญหาบางอย่าง</p>
+    <div class="row">
+      <button class="btn" id="errClose">เล่นต่อ</button>
+      <button class="btn gold" id="errReload">โหลดใหม่</button>
+    </div>
+  </div>
+</div>
+
+<script>
+'use strict';
+
+/* ===================== UTILITIES ===================== */
+const $=s=>document.querySelector(s);
+function h(tag,attrs,...kids){
+  const e=document.createElement(tag);
+  if(attrs)for(const k in attrs){
+    const v=attrs[k];if(v==null)continue;
+    if(k==='class')e.className=v;
+    else if(k==='text')e.textContent=v;
+    else if(k==='html')e.innerHTML=v;
+    else if(k==='style')e.style.cssText=v;
+    else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);
+    else e.setAttribute(k,v);
+  }
+  for(const c of kids.flat()){
+    if(c==null||c===false)continue;
+    e.appendChild(typeof c==='string'?document.createTextNode(c):c);
+  }
+  return e;
+}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const fmt=ms=>{ms=Math.max(0,ms);const s=Math.ceil(ms/1000);return String((s/60)|0).padStart(2,'0')+':'+String(s%60).padStart(2,'0');};
+function shade(hex,p){const n=parseInt(hex.slice(1),16);const f=v=>Math.round(p<0?v*(1+p):v+(255-v)*p);return '#'+[n>>16,(n>>8)&255,n&255].map(f).map(x=>x.toString(16).padStart(2,'0')).join('');}
+function genCode(){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';const r=(window.crypto&&crypto.getRandomValues)?crypto.getRandomValues(new Uint8Array(5)):Array.from({length:5},()=>Math.random()*256|0);for(const x of r)s+=A[x%A.length];return s;}
+const rid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36);
+const lsGet=k=>{try{return localStorage.getItem(k);}catch(e){return null;}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,v);}catch(e){}};
+const lsDel=k=>{try{localStorage.removeItem(k);}catch(e){}};
+
+/* ===================== STONE PALETTE (A–N) & CAST ===================== */
+const COLORS=[
+  ['A','ทับทิม','#e0213d',0],['B','ไพลิน','#2a5bea',0],['C','มรกต','#12a150',0],
+  ['D','อำพัน','#f6a609',1],['E','อเมทิสต์','#8a3ee0',0],['F','ฟ้าคราม','#2fd8f0',1],
+  ['G','บานเย็น','#e01cc8',0],['H','ส้มเพลิง','#f2621a',0],['I','เขียวมะนาว','#a6e22e',1],
+  ['J','เทอร์ควอยซ์','#13b59f',1],['K','ชมพูกุหลาบ','#ff94b8',1],['L','คราม','#3b34b8',0],
+  ['M','ทองคำ','#d8b032',1],['N','เงิน','#c3cad3',1]
+].map(([k,n,hex,light])=>({k,n,hex,light,dark:shade(hex,-.5),tc:light?'#1a0d05':'#ffffff'}));
+
+const AVATARS=[
+  {e:'🎭',n:'หน้ากากเงา'},{e:'🃏',n:'ตัวตลกโลหิต'},{e:'🕯️',n:'ผู้ถือเทียน'},{e:'🗝️',n:'นักไขกุญแจ'},
+  {e:'🦇',n:'ค้างคาวรัตติกาล'},{e:'🐍',n:'อสรพิษทอง'},{e:'🌑',n:'จันทร์ดับ'},{e:'🔮',n:'ผู้หยั่งรู้'}
+];
+const BOTS={
+  easy:{n:'อิมป์ฝึกหัด',d:'เข้าใจกฎพื้นฐาน บางครั้งมองข้ามกับดัก'},
+  normal:{n:'ผู้เฝ้าประตูนรก',d:'ตรวจเส้นทางก่อนวาง จับกับดักที่ชัดเจน'},
+  hard:{n:'ขุนนางเพลิง',d:'อ่านช่องแคบ ท้าทายเมื่อมั่นใจเท่านั้น'},
+  expert:{n:'อัครปีศาจ',d:'มองล่วงหน้าเพื่อบีบให้คุณจนมุม'}
+};
+const BOT_ALIASES=[
+  ['อิมป์ฝึกหัด','ดยุคแห่งเถ้าถ่าน','อัศวินออบซิเดียน'],
+  ['ผู้เฝ้าประตูนรก','นักบวชเงา','ผู้คุมพันธสัญญา'],
+  ['ขุนนางเพลิง','จอมเวทโลหิต','ผู้พิพากษารัตติกาล'],
+  ['อัครปีศาจ','ราชันย์ใต้พิภพ','ผู้หยั่งรู้แห่งเหวลึก']
+];
+const BOT_AVS=['👹','😈','💀','🔥'];
+const avEmoji=(i,botIdx)=>i>=0&&AVATARS[i]?AVATARS[i].e:(BOT_AVS[(botIdx||0)%BOT_AVS.length]||'👹');
+
+/* ===================== 100-BOARD VAULT (ORIGINAL 50 + 50 NEW EXOTIC SHAPES & SIZES) ===================== */
+const BOARD_VAULT=(()=>{
+  // --- ORIGINAL 50 BOARDS (#1–#50, 7×7, preserved intact) ---
+  const SHAPES=[
+    {k:'classic',n:'โถงออบซิเดียน',v:[]},
+    {k:'octa',n:'แปดเหลี่ยมตัดมุม',v:[0,6,42,48]},
+    {k:'pillar',n:'เสากลางวิหาร',v:[24]},
+    {k:'hourglass',n:'นาฬิกาทราย',v:[14,21,28,20,27,34]},
+    {k:'twin',n:'เสาคู่ใต้พิภพ',v:[16,18,30,32]},
+    {k:'cross',n:'กากบาทเพลิง',v:[0,1,5,6,42,43,47,48]},
+    {k:'altar',n:'แท่นบูชากลางโถง',v:[17,24,31]},
+    {k:'diag',n:'ซากวิหารเฉียง',v:[0,1,7,41,47,48]},
+    {k:'fort',n:'ป้อมปราการประตูคู่',v:[3,45,16,32]},
+    {k:'ring',n:'วงแหวนแตกหัก',v:[17,23,24,25,31]},
+    {k:'nave',n:'ทางเดินมหาวิหาร',v:[0,6,7,13,35,41,42,48]},
+    {k:'laby',n:'เขาวงกตสี่เสา',v:[8,12,36,40]},
+    {k:'cres',n:'โถงจันทร์เสี้ยว',v:[0,6,13,20,42,48]},
+    {k:'bridge',n:'สะพานออบซิเดียน',v:[3,21,24,27,45]},
+    {k:'crown',n:'มงกุฎปีศาจ',v:[1,5,21,27,43,47]}
+  ];
+
+  const PRESETS=[
+    {tag:'กระดานเปล่า',p:[]},
+    {tag:'ศิลาเปิดทาง A',p:[[10,0]]},
+    {tag:'ศิลาเปิดทาง A–B',p:[[9,0],[39,1]]},
+    {tag:'คู่สี A ขอบบน',p:[[2,0],[4,0]]},
+    {tag:'คู่สี A ทแยงโถง',p:[[9,0],[39,0]]},
+    {tag:'คู่สี A + เดี่ยว B',p:[[2,0],[4,0],[38,1]]},
+    {tag:'คู่สี A–B ขนาน',p:[[2,0],[4,0],[44,1],[46,1]]},
+    {tag:'คู่สี A–B ฝั่งซ้ายขวา',p:[[15,0],[29,0],[19,1],[33,1]]},
+    {tag:'สามศิลาเดี่ยว A–C',p:[[10,0],[22,1],[38,2]]},
+    {tag:'คู่สี A + เดี่ยว B–C',p:[[9,0],[11,0],[37,1],[39,2]]}
+  ];
+
+  const EXTRA_NAMES=[
+    'ปฐมบท','เงาจันทร์','เพลิงโลหิต','ประตูเหว','คำสาปโบราณ',
+    'หอคอยดำ','บัลลังก์เถ้า','รอยแยกมิติ','คมดาบปีศาจ','พันธนาการ'
+  ];
+
+  const list=[];
+  let id=1;
+  for(let s=0;s<SHAPES.length&&id<=50;s++){
+    const sh=SHAPES[s];
+    const count=s<5?4:3;
+    for(let k=0;k<count&&id<=50;k++){
+      const pIdx=(s*2+k*3)%PRESETS.length;
+      const pr=PRESETS[pIdx];
+      const voidSet=new Set(sh.v);
+      const safePreset=pr.p.filter(([cell])=>!voidSet.has(cell));
+      const title=k===0?`${sh.n} · ${pr.tag}`:`${sh.n} (${EXTRA_NAMES[(id-1)%EXTRA_NAMES.length]})`;
+      list.push({id,name:title,rows:7,cols:7,voids:sh.v.slice(),preset:safePreset});
+      id++;
+    }
+  }
+
+  // --- 50 NEW EXOTIC BOARDS (#51–#100): Non-7×7 dimensions & sculpted creative arenas ---
+  // Each ASCII blueprint: '#' = void (-2), '.' = playable (-1), 'A'/'B'/'C' = preset stone
+  const EXOTIC=[
+    {n:'โถงยาวออบซิเดียน (6×8)',map:[
+      '#......#',
+      '........',
+      '........',
+      '........',
+      '........',
+      '#......#'
+    ],alt:[[1,1,0],[1,6,0],[4,1,1],[4,6,1]]},
+    {n:'หอคอยปีศาจ (8×6)',map:[
+      '#....#',
+      '......',
+      '......',
+      '#....#',
+      '#....#',
+      '......',
+      '......',
+      '#....#'
+    ],alt:[[1,1,0],[6,4,0],[2,4,1]]},
+    {n:'เกาะแฝดสะพานคู่ (6×9)',map:[
+      '....#....',
+      '.........',
+      '....#....',
+      '....#....',
+      '.........',
+      '....#....'
+    ],alt:[[0,1,0],[0,7,0],[5,1,1],[5,7,1]]},
+    {n:'เลขแปดอนันต์ (7×9)',map:[
+      '#.......#',
+      '.........',
+      '..##.##..',
+      '.........',
+      '..##.##..',
+      '.........',
+      '#.......#'
+    ],alt:[[1,1,0],[1,7,0],[5,4,1]]},
+    {n:'ปีกค้างคาวรัตติกาล (7×9)',map:[
+      '...###...',
+      '....#....',
+      '.........',
+      '.........',
+      '.........',
+      '....#....',
+      '...###...'
+    ],alt:[[2,1,0],[4,1,0],[2,7,1],[4,7,1]]},
+    {n:'เพชรแปดเหลี่ยมใหญ่ (8×8)',map:[
+      '##....##',
+      '#......#',
+      '........',
+      '...##...',
+      '...##...',
+      '........',
+      '#......#',
+      '##....##'
+    ],alt:[[1,2,0],[1,5,0],[6,2,1],[6,5,1]]},
+    {n:'ปราสาทป้อมค่าย (8×8)',map:[
+      '..#..#..',
+      '........',
+      '#......#',
+      '........',
+      '........',
+      '#......#',
+      '........',
+      '..#..#..'
+    ],alt:[[1,1,0],[6,6,0],[1,6,1]]},
+    {n:'เกลียวมิติอเวจี (8×8)',map:[
+      '........',
+      '......#.',
+      '.####.#.',
+      '......#.',
+      '.#......',
+      '.#.####.',
+      '.#......',
+      '........'
+    ],alt:[[0,0,0],[7,7,0],[0,7,1]]},
+    {n:'เข็มทิศดาวสี่ทิศ (9×9)',map:[
+      '###...###',
+      '##.....##',
+      '#.......#',
+      '.........',
+      '....#....',
+      '.........',
+      '#.......#',
+      '##.....##',
+      '###...###'
+    ],alt:[[1,4,0],[7,4,0],[4,1,1],[4,7,1]]},
+    {n:'เพชรเก้าเหลี่ยม (9×9)',map:[
+      '####.####',
+      '###...###',
+      '##.....##',
+      '#.......#',
+      '.........',
+      '#.......#',
+      '##.....##',
+      '###...###',
+      '####.####'
+    ],alt:[[2,4,0],[6,4,0],[4,2,1]]},
+    {n:'จอกโลหิต (8×7)',map:[
+      '.......',
+      '.......',
+      '#.....#',
+      '##...##',
+      '##...##',
+      '#.....#',
+      '.......',
+      '#.....#'
+    ],alt:[[0,1,0],[0,5,0],[6,1,1],[6,5,1]]},
+    {n:'สามง่ามเพลิง (8×7)',map:[
+      '..#.#..',
+      '..#.#..',
+      '.......',
+      '.......',
+      '#.....#',
+      '##...##',
+      '##...##',
+      '#.....#'
+    ],alt:[[2,0,0],[2,6,0],[7,3,1]]},
+    {n:'ทางเดินอสรพิษ (6×9)',map:[
+      '......###',
+      '.........',
+      '###......',
+      '......###',
+      '.........',
+      '###......'
+    ],alt:[[0,1,0],[5,7,0],[1,4,1]]},
+    {n:'ระเบียงเสาหิน (8×8)',map:[
+      '#......#',
+      '........',
+      '..#..#..',
+      '........',
+      '........',
+      '..#..#..',
+      '........',
+      '#......#'
+    ],alt:[[1,1,0],[1,6,0],[6,1,1],[6,6,1]]},
+    {n:'โถงรูปตัว H (7×8)',map:[
+      '..####..',
+      '..####..',
+      '........',
+      '........',
+      '........',
+      '..####..',
+      '..####..'
+    ],alt:[[0,0,0],[6,0,0],[0,7,1],[6,7,1]]},
+    {n:'วิหารตัว U (7×8)',map:[
+      '..####..',
+      '..####..',
+      '..####..',
+      '........',
+      '........',
+      '#......#',
+      '##....##'
+    ],alt:[[0,1,0],[0,6,0],[5,3,1]]},
+    {n:'หน้ากากปีศาจ (8×8)',map:[
+      '.######.',
+      '..####..',
+      '........',
+      '.##..##.',
+      '........',
+      '#......#',
+      '##....##',
+      '###..###'
+    ],alt:[[2,0,0],[2,7,0],[5,3,1]]},
+    {n:'สะพานแขวนสามสาย (7×9)',map:[
+      '.........',
+      '...###...',
+      '.........',
+      '...###...',
+      '.........',
+      '...###...',
+      '.........'
+    ],alt:[[0,1,0],[0,7,0],[6,1,1],[6,7,1]]},
+    {n:'พีระมิดขั้นบันได (7×9)',map:[
+      '###...###',
+      '##.....##',
+      '#.......#',
+      '.........',
+      '.........',
+      '.........',
+      '#.......#'
+    ],alt:[[1,4,0],[5,1,0],[5,7,1]]},
+    {n:'รูกุญแจโบราณ (8×7)',map:[
+      '##...##',
+      '#.....#',
+      '.......',
+      '#.....#',
+      '##...##',
+      '##...##',
+      '#.....#',
+      '.......'
+    ],alt:[[1,3,0],[7,3,0],[2,1,1]]},
+    {n:'วงแหวนสุริยคราส (8×8)',map:[
+      '#......#',
+      '........',
+      '........',
+      '...##...',
+      '...##...',
+      '........',
+      '........',
+      '#......#'
+    ],alt:[[1,1,0],[6,6,0],[1,6,1],[6,1,2]]},
+    {n:'สนามรูปตัว T (7×8)',map:[
+      '........',
+      '........',
+      '........',
+      '##....##',
+      '##....##',
+      '##....##',
+      '##....##'
+    ],alt:[[0,0,0],[0,7,0],[6,3,1]]},
+    {n:'เขาวงกตแฝด (6×8)',map:[
+      '.......#',
+      '..#.....',
+      '.....#..',
+      '..#.....',
+      '.....#..',
+      '#.......'
+    ],alt:[[0,1,0],[5,6,0],[0,5,1]]},
+    {n:'ป้อมดาวหกแฉก (8×9)',map:[
+      '##.....##',
+      '#.......#',
+      '.........',
+      '..#...#..',
+      '..#...#..',
+      '.........',
+      '#.......#',
+      '##.....##'
+    ],alt:[[1,2,0],[1,6,0],[6,2,1],[6,6,1]]},
+    {n:'บัลลังก์ราชันย์ (9×7)',map:[
+      '#.....#',
+      '.......',
+      '..#.#..',
+      '.......',
+      '.......',
+      '#.....#',
+      '.......',
+      '.......',
+      '##...##'
+    ],alt:[[1,1,0],[1,5,0],[7,1,1],[7,5,1]]}
+  ];
+
+  for(let e=0;e<EXOTIC.length&&id<=100;e++){
+    const ex=EXOTIC[e];
+    const rows=ex.map.length,cols=ex.map[0].length;
+    const voids=[];
+    for(let r=0;r<rows;r++)for(let c=0;c<cols;c++)if(ex.map[r][c]==='#')voids.push(r*cols+c);
+    const voidSet=new Set(voids);
+    // Variant 1: Clean sculpted shape (0 preset stones)
+    list.push({id:id++,name:`${ex.n} · กระดานเปล่า`,rows,cols,voids:voids.slice(),preset:[]});
+    // Variant 2: Tactical preset with starting letter tiles
+    if(id<=100){
+      const safePreset=(ex.alt||[]).map(([r,c,col])=>[r*cols+c,col]).filter(([idx])=>!voidSet.has(idx));
+      list.push({id:id++,name:`${ex.n} · ศิลาตั้งต้น`,rows,cols,voids:voids.slice(),preset:safePreset});
+    }
+  }
+
+  function instantiate(entry,rot,flip){
+    let r0=entry.rows||7,c0=entry.cols||7;
+    const xform=(idx)=>{
+      let r=(idx/c0)|0,c=idx%c0,cr=r0,cc=c0;
+      if(flip)c=cc-1-c;
+      for(let k=0;k<rot;k++){const nr=c,nc=cr-1-r;r=nr;c=nc;const tmp=cr;cr=cc;cc=tmp;}
+      return {r,c,rows:cr,cols:cc};
+    };
+    const dim=(rot%2===1)?{rows:c0,cols:r0}:{rows:r0,cols:c0};
+    const rows=dim.rows,cols=dim.cols;
+    const board=Array(rows*cols).fill(-1);
+    const supply=Array(14).fill(2);
+    const presetCells=[];
+    for(const v of entry.voids){
+      const p=xform(v);
+      board[p.r*cols+p.c]=-2;
+    }
+    for(const [cell,color] of entry.preset){
+      const p=xform(cell);
+      const tc=p.r*cols+p.c;
+      if(board[tc]===-1&&supply[color]>0){
+        board[tc]=color;supply[color]--;presetCells.push(tc);
+      }
+    }
+    return {rows,cols,board,supply,presetCells,info:{id:entry.id,name:entry.name,rows,cols,rot,flip}};
+  }
+
+  function pickRandom(usedIds){
+    const used=new Set(usedIds||[]);
+    let pool=list.filter(b=>!used.has(b.id));
+    if(!pool.length)pool=list;
+    const entry=pool[(Math.random()*pool.length)|0];
+    const rot=(Math.random()*4)|0;
+    const flip=Math.random()<.5?1:0;
+    return instantiate(entry,rot,flip);
+  }
+
+  return {list,instantiate,pickRandom};
+})();
+
+/* ===================== ENGINE: COMPLETE BOARD SOLVER + AI (runs in Web Worker, ANY rows×cols up to 9×9) ===================== */
+function engineFactory(){
+  const NC=14,MIN=6,LET='ABCDEFGHIJKLMN';
+  function makeNB(R,Co){
+    const C=R*Co,NB=[];
+    for(let i=0;i<C;i++){
+      const r=(i/Co)|0,c=i%Co,a=[];
+      if(r>0)a.push(i-Co);if(r<R-1)a.push(i+Co);if(c>0)a.push(i-1);if(c<Co-1)a.push(i+1);
+      NB.push(a);
+    }
+    return NB;
+  }
+  const dims=(b,r,c)=>{
+    if(r&&c&&r*c===b.length)return [r,c];
+    const s=Math.round(Math.sqrt(b.length));
+    return (s*s===b.length)?[s,s]:[7,7];
+  };
+  const man=(a,b,Co)=>Math.abs(((a/Co)|0)-((b/Co)|0))+Math.abs(a%Co-b%Co);
+  function positions(b){const p=[];for(let c=0;c<NC;c++)p.push([]);for(let i=0;i<b.length;i++)if(b[i]>=0)p[b[i]].push(i);return p;}
+
+  // Exact search for simultaneous vertex-disjoint paths (min 6 cells). Supports void cells (-2) & variable rows×cols.
+  function solve(board,budget,only,R0,Co0){
+    budget=budget||200000;
+    const [R,Co]=dims(board,R0,Co0);const C=R*Co;const NB=makeNB(R,Co);
+    const pos=positions(board);const used=new Uint8Array(C);
+    for(let i=0;i<C;i++)if(board[i]!==-1)used[i]=1;
+    const cols=[];
+    for(let c=0;c<NC;c++){
+      if(only!=null&&c!==only)continue;
+      const p=pos[c];if(!p.length)continue;
+      if(p.length===1)cols.push({c,target:-1,head:p[0],len:1,done:false,path:[p[0]]});
+      else{
+        const fa=NB[p[0]].filter(n=>!used[n]).length,fb=NB[p[1]].filter(n=>!used[n]).length;
+        const s=fa<=fb?p[0]:p[1],t=s===p[0]?p[1]:p[0];
+        cols.push({c,target:t,head:s,len:1,done:false,path:[s]});
+      }
+    }
+    const K=cols.length;let nodes=0;const memo=new Set();const LIMIT={limit:true};
+    const comp=new Int16Array(C),dist=new Int16Array(C),q=new Int16Array(C);let sizes=[];
+    function components(){
+      comp.fill(-1);sizes=[];let id=0;
+      for(let i=0;i<C;i++){
+        if(used[i]||comp[i]>=0)continue;
+        let qh=0,qt=0;q[qt++]=i;comp[i]=id;
+        while(qh<qt){
+          const u=q[qh++];const nb=NB[u];
+          for(let j=0;j<nb.length;j++){const n=nb[j];if(!used[n]&&comp[n]<0){comp[n]=id;q[qt++]=n;}}
+        }
+        sizes.push(qt);id++;
+      }
+    }
+    function feasible(){
+      components();const need=new Int32Array(sizes.length);
+      for(let x=0;x<K;x++){
+        const k=cols[x];if(k.done)continue;
+        dist.fill(-1);let qh=0,qt=0;dist[k.head]=0;q[qt++]=k.head;let reach=0,dT=-1;
+        while(qh<qt){
+          const u=q[qh++];const nb=NB[u];
+          for(let j=0;j<nb.length;j++){
+            const n=nb[j];
+            if(n===k.target){if(dT<0)dT=dist[u]+1;continue;}
+            if(used[n]||dist[n]>=0)continue;
+            dist[n]=dist[u]+1;reach++;q[qt++]=n;
+          }
+        }
+        let nd;
+        if(k.target>=0){if(dT<0)return false;if(k.len+reach+1<MIN)return false;nd=Math.max(dT-1,MIN-1-k.len,0);}
+        else{nd=MIN-k.len;if(reach<nd)return false;}
+        if(nd>0){
+          let ch=-1,multi=false;
+          for(const n of NB[k.head])if(!used[n]){if(ch<0)ch=comp[n];else if(comp[n]!==ch){multi=true;break;}}
+          if(ch<0)return false;if(!multi)need[ch]+=nd;
+        }
+      }
+      for(let i=0;i<sizes.length;i++)if(need[i]>sizes[i])return false;
+      return true;
+    }
+    function freeDeg(n){let d=0;for(const m of NB[n])if(!used[m])d++;return d;}
+    function genMoves(k){
+      const res=[];
+      for(const n of NB[k.head]){
+        if(n===k.target){if(k.len+1>=MIN)return [n];continue;}
+        if(used[n])continue;res.push(n);
+      }
+      if(res.length>1){
+        if(k.target>=0){const t=k.target;const sc=n=>{const m=man(n,t,Co);return (k.len+1+m>=MIN?m:24-m)+freeDeg(n)*.1;};res.sort((a,b)=>sc(a)-sc(b));}
+        else res.sort((a,b)=>freeDeg(a)-freeDeg(b));
+      }
+      return res;
+    }
+    function key(){
+      let b0=0,b1=0,b2=0;
+      const e0=Math.min(30,C),e1=Math.min(60,C);
+      for(let i=0;i<e0;i++)if(used[i])b0|=1<<i;
+      for(let i=30;i<e1;i++)if(used[i])b1|=1<<(i-30);
+      for(let i=60;i<C;i++)if(used[i])b2|=1<<(i-60);
+      let s=b0+':'+b1+':'+b2;
+      for(let x=0;x<K;x++){const k=cols[x];s+=k.done?'|x':'|'+k.head+'.'+(k.len<MIN?k.len:MIN);}
+      return s;
+    }
+    function dfs(){
+      if(++nodes>budget)throw LIMIT;
+      let open=false;for(let x=0;x<K;x++)if(!cols[x].done){open=true;break;}
+      if(!open)return true;
+      if(!feasible())return false;
+      const ky=key();if(memo.has(ky))return false;
+      let best=null,bm=null;
+      for(let x=0;x<K;x++){
+        const k=cols[x];if(k.done)continue;
+        const m=genMoves(k);
+        if(!m.length){memo.add(ky);return false;}
+        if(!bm||m.length<bm.length){bm=m;best=k;if(m.length===1)break;}
+      }
+      for(const n of bm){
+        const ph=best.head,isT=n===best.target;
+        if(!isT)used[n]=1;best.path.push(n);best.head=n;best.len++;
+        best.done=isT||(best.target<0&&best.len>=MIN);
+        if(dfs())return true;
+        best.done=false;best.len--;best.head=ph;best.path.pop();if(!isT)used[n]=0;
+      }
+      if(memo.size>500000)memo.clear();memo.add(ky);return false;
+    }
+    try{
+      if(dfs()){const paths={};for(const k of cols)paths[k.c]=k.path.slice();return {status:'SOLVABLE',paths,nodes};}
+      return {status:'IMPOSSIBLE',nodes};
+    }catch(e){if(e===LIMIT)return {status:'UNKNOWN',nodes};throw e;}
+  }
+
+  function bfsDist(board,s,t,NB){
+    const d=new Int16Array(board.length).fill(-1);const q=[s];d[s]=0;
+    for(let h=0;h<q.length;h++){
+      const u=q[h];
+      for(const n of NB[u]){
+        if(n===t)return d[u]+1;
+        if(board[n]!==-1||d[n]>=0)continue;
+        d[n]=d[u]+1;q.push(n);
+      }
+    }
+    return -1;
+  }
+  function demand(board,R,Co,NB){
+    const pos=positions(board);let free=0,dem=0;
+    for(let i=0;i<board.length;i++)if(board[i]===-1)free++;
+    for(let c=0;c<NC;c++){
+      const p=pos[c];
+      if(p.length===1)dem+=MIN-1;
+      else if(p.length===2){const d=bfsDist(board,p[0],p[1],NB);if(d<0)return {free,dem:999};dem+=Math.max(d-1,MIN-2);}
+    }
+    return {free,dem};
+  }
+  function slack(board,R,Co,NB){const r=demand(board,R,Co,NB);return r.free-r.dem;}
+  function diagnose(board,R0,Co0){
+    const [R,Co]=dims(board,R0,Co0);const NB=makeNB(R,Co);
+    const pos=positions(board);const bad=[];
+    for(let c=0;c<NC;c++)if(pos[c].length){const r=solve(board,20000,c,R,Co);if(r.status==='IMPOSSIBLE')bad.push(c);}
+    if(bad.length)return 'สี '+bad.map(c=>LET[c]).join(', ')+' ไม่สามารถเชื่อมต่อได้ แม้จะลากเส้นทางเพียงสีเดียวบนกระดาน (ถูกปิดล้อม หรือพื้นที่ไม่พอสำหรับเส้นทาง 6 ช่อง)';
+    const d=demand(board,R,Co,NB);
+    if(d.dem>d.free&&d.dem<999)return 'ทุกสีต้องการช่องว่างรวมกันอย่างน้อย '+d.dem+' ช่อง แต่กระดานเหลือช่องว่างเพียง '+d.free+' ช่อง';
+    return 'ทุกสีเชื่อมต่อได้เมื่อแยกกันเดิน แต่ไม่มีวิธีเชื่อมต่อทุกสีพร้อมกันโดยไม่ทับกัน (ค้นหาครบทุกกรณีแล้ว)';
+  }
+
+  const rnd=a=>a[(Math.random()*a.length)|0];
+  function shuffle(a){for(let i=a.length-1;i>0;i--){const j=(Math.random()*(i+1))|0;[a[i],a[j]]=[a[j],a[i]];}return a;}
+  function genCand(board,supply,needed,pos,empties,Co){
+    const avail=[];for(let c=0;c<NC;c++)if(supply[c]>0)avail.push(c);shuffle(avail);
+    const singles=avail.filter(c=>pos[c].length===1),fresh=avail.filter(c=>pos[c].length===0);
+    const chosen=[];
+    while(chosen.length<needed){
+      let pool=(Math.random()<.55&&singles.length)?singles:(fresh.length?fresh:avail);
+      pool=pool.filter(c=>!chosen.includes(c));
+      if(!pool.length)pool=avail.filter(c=>!chosen.includes(c));
+      if(!pool.length)break;
+      chosen.push(rnd(pool));
+    }
+    const cells=[];
+    for(const c of chosen){
+      let opts=empties.filter(i=>!cells.includes(i));
+      if(!opts.length)break;
+      if(pos[c].length===1&&Math.random()<.75){
+        const s=pos[c][0];const far=opts.filter(i=>man(i,s,Co)>=5);
+        if(far.length)opts=far;
+      }
+      cells.push(rnd(opts));
+    }
+    return chosen.slice(0,cells.length).map((c,j)=>({c,i:cells[j]}));
+  }
+  const applyMv=(board,mv)=>{const b=board.slice();for(const s of mv)b[s.i]=s.c;return b;};
+  const mvKey=mv=>mv.map(s=>s.c+'@'+s.i).sort().join(',');
+
+  function oppSafeRate(b2,sup2,R_cnt,budget,t0,tl,rows,cols,NB){
+    const empties=[];for(let i=0;i<b2.length;i++)if(b2[i]===-1)empties.push(i);
+    const needed2=Math.min(2,sup2.filter(x=>x>0).length,empties.length);if(needed2===0)return 0;
+    const pos=positions(b2);
+    let ok=0,tried=0;const seen=new Set();
+    for(let n=0;n<R_cnt*3&&tried<R_cnt;n++){
+      if(Date.now()-t0>tl)break;
+      const mv=genCand(b2,sup2,needed2,pos,empties,cols);const k=mvKey(mv);
+      if(seen.has(k))continue;seen.add(k);tried++;
+      const b3=applyMv(b2,mv);if(slack(b3,rows,cols,NB)<0)continue;
+      const r=solve(b3,budget,null,rows,cols);if(r.status!=='IMPOSSIBLE')ok++;
+    }
+    return tried?ok/tried:0;
+  }
+
+  function aiPlace(p){
+    const {board,supply,needed}=p;const [rows,cols]=dims(board,p.rows,p.cols);const NB=makeNB(rows,cols);
+    const diff=p.diff||'normal';const t0=Date.now();
+    const CFG={easy:{n:10,b:3000,tl:1400,look:0},normal:{n:26,b:8000,tl:3000,look:0},hard:{n:45,b:14000,tl:5000,look:3,R:10},expert:{n:70,b:22000,tl:7500,look:5,R:20}};
+    const cfg=Object.assign({},CFG[diff]||CFG.normal);
+    if(p.lite){cfg.n=Math.min(cfg.n,12);cfg.b=Math.min(cfg.b,4000);cfg.tl=Math.min(cfg.tl,1400);cfg.look=Math.min(cfg.look||0,2);}
+    const pos=positions(board);const empties=[];for(let i=0;i<board.length;i++)if(board[i]===-1)empties.push(i);
+    if(!empties.length)return [];
+    if(diff==='easy'&&Math.random()<.15)return genCand(board,supply,needed,pos,empties,cols);
+    const seen=new Set(),good=[],unk=[],bad=[];
+    for(let n=0;n<cfg.n*4&&good.length<cfg.n;n++){
+      if(Date.now()-t0>cfg.tl)break;
+      const mv=genCand(board,supply,needed,pos,empties,cols);if(mv.length!==needed)continue;
+      const k=mvKey(mv);if(seen.has(k))continue;seen.add(k);
+      const b2=applyMv(board,mv);const sl=slack(b2,rows,cols,NB);if(sl<0){bad.push({mv,sl});continue;}
+      const r=solve(b2,cfg.b,null,rows,cols);
+      if(r.status==='SOLVABLE')good.push({mv,sl,b2});
+      else if(r.status==='UNKNOWN')unk.push({mv,sl});
+      else bad.push({mv,sl});
+    }
+    if(good.length){
+      if(diff==='easy')return rnd(good).mv;
+      good.sort((a,b)=>a.sl-b.sl);
+      if(diff==='normal'||!cfg.look){const top=good.slice(0,Math.max(1,Math.ceil(good.length/3)));return rnd(top).mv;}
+      const top=good.slice(0,cfg.look);let best=null;
+      for(const g of top){
+        if(Date.now()-t0>cfg.tl*1.7&&best)break;
+        const sup2=supply.slice();for(const s of g.mv)sup2[s.c]--;
+        g.safe=oppSafeRate(g.b2,sup2,cfg.R,6000,t0,cfg.tl*1.9,rows,cols,NB);
+        if(!best||g.safe<best.safe||(g.safe===best.safe&&g.sl<best.sl))best=g;
+        if(g.safe===0)break;
+      }
+      return (best||good[0]).mv;
+    }
+    if(unk.length){unk.sort((a,b)=>b.sl-a.sl);return unk[0].mv;}
+    if(bad.length){bad.sort((a,b)=>b.sl-a.sl);return bad[0].mv;}
+    return genCand(board,supply,needed,pos,empties,cols);
+  }
+
+  function aiChallenge(p){
+    const T={easy:[4000,.5],normal:[30000,.85],hard:[80000,1],expert:[160000,1]};
+    const cfg=T[p.diff]||T.normal;
+    const r=solve(p.board,p.lite?Math.min(cfg[0],30000):cfg[0],null,p.rows,p.cols);
+    return {call:r.status==='IMPOSSIBLE'&&Math.random()<cfg[1],status:r.status};
+  }
+
+  function run(type,p){
+    if(type==='solve'){const r=solve(p.board,p.lite?Math.min(p.budget||40000,40000):p.budget,p.only,p.rows,p.cols);if(r.status==='IMPOSSIBLE'&&p.only==null)r.diag=diagnose(p.board,p.rows,p.cols);return r;}
+    if(type==='place')return aiPlace(p);
+    if(type==='challenge')return aiChallenge(p);
+    return {error:'unknown'};
+  }
+  return {run,solve,slack,diagnose};
+}
+
+const Engine={
+  w:null,seq:0,pend:new Map(),local:engineFactory(),
+  init(){
+    try{
+      const src='const E=('+engineFactory.toString()+')();onmessage=function(e){var d=e.data,r;try{r=E.run(d.type,d.p)}catch(x){r={error:String(x&&x.message||x)}}postMessage({id:d.id,r:r})};';
+      this.w=new Worker(URL.createObjectURL(new Blob([src],{type:'text/javascript'})));
+      this.w.onmessage=e=>{const f=this.pend.get(e.data.id);if(f){this.pend.delete(e.data.id);f.res(e.data.r);}};
+      this.w.onerror=ev=>{
+        if(ev&&ev.preventDefault)ev.preventDefault();
+        const w=this.w;this.w=null;try{w.terminate()}catch(_){}
+        for(const [id,f] of this.pend){this.pend.delete(id);this.runLocal(f.type,f.p).then(f.res);}
+      };
+    }catch(e){this.w=null;}
+  },
+  runLocal(type,p){return new Promise(res=>setTimeout(()=>{try{res(this.local.run(type,Object.assign({},p,{lite:true})))}catch(e){res({error:String(e)})}},20));},
+  call(type,p){
+    if(!this.w)return this.runLocal(type,p);
+    return new Promise(res=>{const id=++this.seq;this.pend.set(id,{res,type,p});this.w.postMessage({id,type,p});});
+  }
+};
+
+/* ===================== RULES ENGINE (2–4 PLAYERS, 100-BOARD VAULT, VARIABLE DIMENSIONS, HOST-AUTHORITATIVE) ===================== */
+const Rules=(()=>{
+  const N=7,CELLS=49,NC=14,MIN=6,WIN=3;
+  const T={PLACE:180000,PROOF:300000,CHOOSE:20000,ROUNDEND:30000};
+  const clone=o=>JSON.parse(JSON.stringify(o));
+  const isAdj=(a,b,cols=7)=>{const d=Math.abs(a-b);return d===cols||(d===1&&((a/cols)|0)===((b/cols)|0));};
+  const L=c=>COLORS[c].k;
+  const E=m=>({ok:false,err:m});
+  const maxRoundsFor=n=>n<=2?5:(n===3?7:9);
+
+  function positions(board){const p=Array.from({length:NC},()=>[]);board.forEach((v,i)=>{if(v>=0)p[v].push(i);});return p;}
+  function emptyCount(board){let k=0;for(let i=0;i<board.length;i++)if(board[i]===-1)k++;return k;}
+  function needed(S){
+    const avail=S.supply.filter(x=>x>0).length;
+    const emp=emptyCount(S.board);
+    if(avail===0||emp===0)return 0;
+    if(S.turnNo===0)return 1;
+    return Math.min(2,avail,emp);
+  }
+  function canChallenge(S,a){
+    if(S.phase!=='place'||S.turnNo<1||S.lastPlacer==null||a===S.lastPlacer)return false;
+    if(!S.alive||!S.alive[a])return false;
+    if(S.players.length<=2)return S.turn===a;
+    return true;
+  }
+  function nextAlive(S,from){
+    const P=S.players.length;
+    for(let k=1;k<=P;k++){const idx=(from+k)%P;if(S.alive[idx])return idx;}
+    return from;
+  }
+  function pickNextChooser(S,lastWinner){
+    const P=S.players.length;
+    if(P<=2)return 1-lastWinner;
+    let best=[],minS=Infinity,minF=Infinity;
+    for(let i=0;i<P;i++){
+      if(S.scores[i]<minS){minS=S.scores[i];best=[i];}
+      else if(S.scores[i]===minS)best.push(i);
+    }
+    const nonWin=best.filter(i=>i!==lastWinner);
+    if(nonWin.length)best=nonWin;
+    let best2=[];
+    for(const i of best){
+      const fc=(S.firstCount&&S.firstCount[i])||0;
+      if(fc<minF){minF=fc;best2=[i];}
+      else if(fc===minF)best2.push(i);
+    }
+    return best2[(Math.random()*best2.length)|0];
+  }
+
+  function newMatch(players,maxPlayers){
+    const mp=maxPlayers||Math.max(2,players.length);
+    const n=players.length;
+    return {
+      v:1,matchId:rid(),players,maxPlayers:mp,
+      scores:Array(n).fill(0),firstCount:Array(n).fill(0),alive:Array(n).fill(true),
+      round:0,maxRounds:maxRoundsFor(mp),phase:'lobby',
+      rows:7,cols:7,board:Array(CELLS).fill(-1),supply:Array(NC).fill(2),presetCells:[],boardInfo:{id:1,name:'โถงออบซิเดียน',rows:7,cols:7,rot:0,flip:0},usedBoards:[],
+      turn:null,turnNo:0,lastPlacer:null,lastPlaced:[],chooser:null,prover:null,judge:null,
+      proofDraft:null,result:null,deadline:null,lastWinner:null,matchWinner:null,opener:null,
+      conn:Array(n).fill(true),notice:null
+    };
+  }
+
+  function startRound(S,chooser,now,fixedBoard){
+    const n=S.players.length;
+    if(S.scores.length!==n)S.scores=Array(n).fill(0);
+    if(!S.firstCount||S.firstCount.length!==n)S.firstCount=Array(n).fill(0);
+    S.alive=Array(n).fill(true);
+    S.maxRounds=maxRoundsFor(n);
+    S.round++;
+    const picked=fixedBoard||BOARD_VAULT.pickRandom(S.usedBoards);
+    S.rows=picked.rows||7;
+    S.cols=picked.cols||7;
+    S.board=picked.board.slice();
+    S.supply=picked.supply.slice();
+    S.presetCells=picked.presetCells.slice();
+    S.boardInfo=picked.info;
+    S.usedBoards=S.usedBoards||[];
+    if(picked.info&&picked.info.id)S.usedBoards.push(picked.info.id);
+    S.phase='choose';S.chooser=chooser;S.deadline=now+T.CHOOSE;
+    S.turn=null;S.turnNo=0;S.lastPlacer=null;S.lastPlaced=[];
+    S.prover=null;S.judge=null;S.proofDraft=null;S.result=null;S.opener=null;S.notice=null;
+  }
+
+  function beginPlacement(S,first,now){
+    S.phase='place';S.turn=first;S.opener=first;S.turnNo=0;S.deadline=now+T.PLACE;
+    S.firstCount[first]=(S.firstCount[first]||0)+1;
+  }
+
+  function endRound(S,winner,code,detail,now,penaltyIdx){
+    S.scores[winner]++;
+    let penalized=null;
+    if(penaltyIdx!=null&&S.players.length>=3&&S.scores[penaltyIdx]>0){
+      S.scores[penaltyIdx]--;
+      penalized=penaltyIdx;
+    }
+    S.result={
+      round:S.round,winner,code,detail:detail||'',penalized,
+      rows:S.rows||7,cols:S.cols||7,board:S.board.slice(),presetCells:(S.presetCells||[]).slice(),
+      proofPaths:(code==='proof_ok'||code==='proof_bad')?S.proofDraft:null,
+      prover:S.prover,judge:S.judge,analysis:null
+    };
+    S.lastWinner=winner;S.proofDraft=null;S.chooser=null;
+    const reachedWin=S.scores[winner]>=WIN;
+    if(reachedWin||S.round>=S.maxRounds){
+      S.phase='matchEnd';
+      let maxSc=-1,wIdx=winner;
+      for(let i=0;i<S.scores.length;i++)if(S.scores[i]>maxSc){maxSc=S.scores[i];wIdx=i;}
+      S.matchWinner=wIdx;S.deadline=null;
+    }else{
+      S.phase='roundEnd';S.deadline=now+T.ROUNDEND;
+    }
+  }
+
+  function sanitize(p,cells=49){
+    const out={};if(!p||typeof p!=='object')return out;
+    for(const k of Object.keys(p).slice(0,NC)){
+      const c=+k;if(!Number.isInteger(c)||c<0||c>=NC)continue;
+      const a=p[k];if(!Array.isArray(a))continue;
+      out[c]=a.slice(0,cells).map(x=>Number.isInteger(x)&&x>=0&&x<cells?x:-1).filter(x=>x>=0);
+    }
+    return out;
+  }
+
+  // Independent validation of an entire proof: every color simultaneously, respecting void cells (-2) & variable rows×cols
+  function validateProof(board,paths,rows,cols){
+    const fail=m=>({ok:false,err:m});
+    if(!paths||typeof paths!=='object'||Array.isArray(paths))return fail('ไม่มีข้อมูลหลักฐาน');
+    const C=board.length;
+    const Co=cols||(Math.round(Math.sqrt(C))*Math.round(Math.sqrt(C))===C?Math.round(Math.sqrt(C)):7);
+    const pos=positions(board);const owner=new Int16Array(C).fill(-1);
+    for(const k of Object.keys(paths)){
+      const c=+k;
+      if(!Number.isInteger(c)||c<0||c>=NC)return fail('มีข้อมูลสีที่ไม่ถูกต้อง');
+      if(!pos[c].length)return fail(`มีเส้นทางของสี ${L(c)} ซึ่งไม่อยู่บนกระดาน`);
+    }
+    for(let c=0;c<NC;c++){
+      if(!pos[c].length)continue;
+      const p=paths[c];
+      if(!Array.isArray(p)||p.length<2)return fail(`สี ${L(c)} ยังไม่มีเส้นทาง`);
+      if(p.length>C)return fail('เส้นทางยาวเกินกระดาน');
+      for(const x of p)if(!Number.isInteger(x)||x<0||x>=C)return fail(`เส้นทางสี ${L(c)} มีพิกัดนอกกระดาน`);
+      if(p.length<MIN)return fail(`เส้นทางสี ${L(c)} ยาวเพียง ${p.length} ช่อง (ต้องอย่างน้อย ${MIN} ช่อง)`);
+      for(let i=1;i<p.length;i++)if(!isAdj(p[i-1],p[i],Co))return fail(`เส้นทางสี ${L(c)} เดินทแยงหรือกระโดดข้ามช่อง`);
+      if(new Set(p).size!==p.length)return fail(`เส้นทางสี ${L(c)} วนซ้ำช่องเดิม`);
+      if(board[p[0]]!==c)return fail(`เส้นทางสี ${L(c)} ต้องเริ่มที่หินสี ${L(c)}`);
+      const last=p[p.length-1];
+      if(pos[c].length===2){
+        const other=pos[c][0]===p[0]?pos[c][1]:pos[c][0];
+        if(last!==other)return fail(`เส้นทางสี ${L(c)} ไม่ได้จบที่หินคู่ของตัวเอง`);
+      }else if(board[last]!==-1)return fail(`ปลายทางสมมติของสี ${L(c)} ต้องเป็นช่องว่างที่เดินได้`);
+      for(let i=1;i<p.length-1;i++)if(board[p[i]]!==-1)return fail(`เส้นทางสี ${L(c)} ผ่านหินเม็ดอื่นหรือช่องต้องห้าม`);
+      for(const x of p){
+        if(owner[x]>=0&&owner[x]!==c)return fail(`เส้นทางสี ${L(c)} ทับซ้อนกับสี ${L(owner[x])}`);
+        owner[x]=c;
+      }
+    }
+    return {ok:true};
+  }
+
+  function apply(S0,actor,a,now){
+    try{
+      if(!S0)return E('ไม่มีเกมที่กำลังเล่น');
+      if(!a||typeof a!=='object')return E('คำสั่งไม่ถูกต้อง');
+      const P=S0.players.length;
+      if(!Number.isInteger(actor)||actor<0||actor>=P)return E('ผู้เล่นไม่ถูกต้อง');
+      const S=clone(S0);S.notice=null;
+      const C=S.board.length,rows=S.rows||7,cols=S.cols||7;
+      switch(a.type){
+        case 'choose':
+          if(S.phase!=='choose')return E('ไม่ใช่ช่วงเลือกผู้เริ่ม');
+          if(actor!==S.chooser)return E('คุณไม่ใช่ผู้มีสิทธิ์เลือก');
+          if(!Number.isInteger(a.first)||a.first<0||a.first>=P)return E('ตัวเลือกไม่ถูกต้อง');
+          beginPlacement(S,a.first,now);break;
+        case 'place':{
+          if(S.phase!=='place')return E('ยังไม่ใช่ช่วงวางหิน');
+          if(actor!==S.turn||!S.alive[actor])return E('ยังไม่ถึงตาของคุณ');
+          if(a.v!==S0.v)return E('สถานะเกมเปลี่ยนไปแล้ว กรุณาลองอีกครั้ง');
+          if(now>S.deadline)return E('หมดเวลาแล้ว');
+          const need=needed(S);if(need<1)return E('วางหินเพิ่มไม่ได้แล้ว ต้องประกาศว่าเป็นไปไม่ได้');
+          const st=a.stones;if(!Array.isArray(st)||st.length!==need)return E(`ต้องวางหิน ${need} เม็ดในตานี้`);
+          const cs=new Set(),is=new Set();
+          for(const s of st){
+            const c=s&&s.c,i=s&&s.i;
+            if(!Number.isInteger(c)||c<0||c>=NC||!Number.isInteger(i)||i<0||i>=C)return E('ข้อมูลหินไม่ถูกต้อง');
+            if(cs.has(c))return E('หินสองเม็ดในตาเดียวต้องเป็นคนละสี');
+            if(is.has(i))return E('วางหินซ้ำช่องเดียวกันไม่ได้');
+            if(S.supply[c]<1)return E(`หินสี ${L(c)} หมดแล้ว`);
+            if(S.board[i]===-2)return E('ช่องนี้เป็นช่องว่างนอกกระดาน (วางไม่ได้)');
+            if(S.board[i]!==-1)return E('ช่องนี้มีหินอยู่แล้ว');
+            cs.add(c);is.add(i);
+          }
+          for(const s of st){S.board[s.i]=s.c;S.supply[s.c]--;}
+          S.lastPlacer=actor;S.lastPlaced=st.map(s=>s.i);S.turnNo++;S.turn=nextAlive(S,actor);S.deadline=now+T.PLACE;break;
+        }
+        case 'challenge':
+          if(!canChallenge(S,actor))return E('ยังไม่สามารถประกาศว่าเป็นไปไม่ได้ในตอนนี้');
+          if(a.v!==S0.v)return E('สถานะเกมเปลี่ยนไปแล้ว');
+          if(now>S.deadline)return E('หมดเวลาแล้ว');
+          S.phase='proof';S.prover=S.lastPlacer;S.judge=actor;S.deadline=now+T.PROOF;S.proofDraft={};break;
+        case 'proofDraft':
+          if(S.phase!=='proof'||actor!==S.prover)return E('คุณไม่ใช่ผู้พิสูจน์');
+          S.proofDraft=sanitize(a.paths,C);break;
+        case 'proofSubmit':{
+          if(S.phase!=='proof'||actor!==S.prover)return E('คุณไม่ใช่ผู้พิสูจน์');
+          if(now>S.deadline)return E('หมดเวลาพิสูจน์แล้ว');
+          const r=validateProof(S.board,a.paths,rows,cols);S.proofDraft=sanitize(a.paths,C);
+          if(r.ok)endRound(S,S.prover,'proof_ok','',now,S.judge);
+          else endRound(S,S.judge,'proof_bad',r.err,now,null);
+          break;
+        }
+        case 'giveUp':
+          if(S.phase!=='proof'||actor!==S.prover)return E('คุณไม่ใช่ผู้พิสูจน์');
+          endRound(S,S.judge,'giveup','',now,null);break;
+        case 'continue':
+          if(S.phase!=='roundEnd')return E('รอบยังไม่จบ');
+          startRound(S,pickNextChooser(S,S.lastWinner),now);break;
+        case 'rematch':
+          if(S.phase!=='matchEnd')return E('การแข่งขันยังไม่จบ');
+          S.matchId=rid();S.scores=Array(P).fill(0);S.firstCount=Array(P).fill(0);
+          S.round=0;S.matchWinner=null;S.result=null;S.usedBoards=[];
+          startRound(S,(Math.random()*P)|0,now);break;
+        default:return E('คำสั่งไม่รู้จัก');
+      }
+      S.v=S0.v+1;return {ok:true,state:S};
+    }catch(e){console.error(e);return E('เกิดข้อผิดพลาดในการประมวลผลคำสั่ง');}
+  }
+
+  function tick(S0,now){
+    if(!S0||!S0.deadline||now<=S0.deadline)return null;
+    const S=clone(S0);S.notice=null;
+    switch(S.phase){
+      case 'choose':beginPlacement(S,S.chooser,now);break;
+      case 'place':{
+        if(S.players.length<=2){
+          endRound(S,1-S.turn,'timeout','',now,null);
+        }else{
+          const outIdx=S.turn;
+          S.alive[outIdx]=false;
+          const survivors=[];S.alive.forEach((ok,i)=>{if(ok)survivors.push(i);});
+          if(survivors.length<=1){
+            endRound(S,survivors[0]!=null?survivors[0]:0,'timeout',`${S.players[outIdx].name} หมดเวลาเป็นคนสุดท้าย`,now,null);
+          }else{
+            S.notice=`${S.players[outIdx].name} หมดเวลาวางหิน — ตกรอบนี้ (ผู้เล่นที่เหลือเล่นต่อ)`;
+            S.turn=nextAlive(S,outIdx);
+            S.deadline=now+T.PLACE;
+          }
+        }
+        break;
+      }
+      case 'proof':endRound(S,S.judge,'proof_timeout','',now,null);break;
+      case 'roundEnd':startRound(S,pickNextChooser(S,S.lastWinner),now);break;
+      default:return null;
+    }
+    S.v=S0.v+1;return S;
+  }
+
+  return {N,CELLS,NC,MIN,T,WIN,maxRoundsFor,clone,isAdj,positions,emptyCount,needed,canChallenge,nextAlive,pickNextChooser,newMatch,startRound,beginPlacement,endRound,validateProof,apply,tick,sanitize};
+})();
+
+/* ===================== AUDIO (synthesized) ===================== */
+const Snd={
+  ctx:null,bgmG:null,sfxG:null,bgmOn:lsGet('infnx_bgm')!=='0',sfxOn:lsGet('infnx_sfx')!=='0',started:false,
+  unlock(){
+    try{
+      if(!this.ctx){
+        const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+        this.ctx=new AC();const m=this.ctx.createGain();m.gain.value=.9;m.connect(this.ctx.destination);
+        this.bgmG=this.ctx.createGain();this.bgmG.gain.value=this.bgmOn?.5:0;this.bgmG.connect(m);
+        this.sfxG=this.ctx.createGain();this.sfxG.gain.value=this.sfxOn?.8:0;this.sfxG.connect(m);
+      }
+      if(this.ctx.state==='suspended')this.ctx.resume();
+      if(!this.started){this.started=true;this.startBgm();}
+    }catch(e){this.ctx=null;}
+  },
+  startBgm(){
+    const c=this.ctx;
+    const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=420;lp.Q.value=4;lp.connect(this.bgmG);
+    const lfo=c.createOscillator();lfo.frequency.value=.06;const lg=c.createGain();lg.gain.value=220;lfo.connect(lg);lg.connect(lp.frequency);lfo.start();
+    [[36.71,'sawtooth',.1],[36.95,'sawtooth',.1],[55,'triangle',.08],[73.42,'sine',.05]].forEach(([f,t,g])=>{
+      const o=c.createOscillator();o.type=t;o.frequency.value=f;const gg=c.createGain();gg.gain.value=g;o.connect(gg);gg.connect(lp);o.start();
+    });
+    const len=c.sampleRate*2,buf=c.createBuffer(1,len,c.sampleRate),d=buf.getChannelData(0);
+    for(let i=0;i<len;i++)d[i]=Math.random()*2-1;
+    const ns=c.createBufferSource();ns.buffer=buf;ns.loop=true;
+    const bp=c.createBiquadFilter();bp.type='bandpass';bp.frequency.value=500;bp.Q.value=.6;
+    const ng=c.createGain();ng.gain.value=.016;ns.connect(bp);bp.connect(ng);ng.connect(this.bgmG);ns.start();
+    const scale=[146.83,174.61,220,261.63,293.66,349.23,233.08];
+    setInterval(()=>{if(!this.bgmOn||c.state!=='running')return;const f=scale[(Math.random()*scale.length)|0];this.bell(f,.045);if(Math.random()<.35)setTimeout(()=>this.bell(f*1.5,.025),650);},2700);
+    setInterval(()=>{if(!this.bgmOn||c.state!=='running')return;this.thump(.14);setTimeout(()=>this.thump(.09),260);},5400);
+  },
+  bell(f,v){
+    const c=this.ctx,t=c.currentTime;
+    const o=c.createOscillator(),o2=c.createOscillator(),g=c.createGain(),g2=c.createGain();
+    o.frequency.value=f;o2.frequency.value=f*2.76;g2.gain.value=.25;
+    o.connect(g);o2.connect(g2);g2.connect(g);
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+3.5);
+    g.connect(this.bgmG);o.start(t);o2.start(t);o.stop(t+3.6);o2.stop(t+3.6);
+  },
+  thump(v){
+    const c=this.ctx,t=c.currentTime;
+    const o=c.createOscillator(),g=c.createGain();
+    o.frequency.setValueAtTime(70,t);o.frequency.exponentialRampToValueAtTime(38,t+.25);
+    g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+.3);
+    o.connect(g);g.connect(this.bgmG);o.start(t);o.stop(t+.35);
+  },
+  tone(f,d,type,v,f2,delay){
+    if(!this.ctx)return;const c=this.ctx,t=c.currentTime+(delay||0);
+    const o=c.createOscillator(),g=c.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t);
+    if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v||.2,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+    o.connect(g);g.connect(this.sfxG);o.start(t);o.stop(t+d+.05);
+  },
+  noise(d,v,fq,delay){
+    if(!this.ctx)return;const c=this.ctx,t=c.currentTime+(delay||0);
+    const len=Math.max(1,(c.sampleRate*d)|0),b=c.createBuffer(1,len,c.sampleRate),x=b.getChannelData(0);
+    for(let i=0;i<len;i++)x[i]=(Math.random()*2-1)*(1-i/len);
+    const s=c.createBufferSource();s.buffer=b;const f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=fq||1200;
+    const g=c.createGain();g.gain.value=v;s.connect(f);f.connect(g);g.connect(this.sfxG);s.start(t);
+  },
+  play(n){
+    try{
+      if(!this.ctx||!this.sfxOn)return;
+      switch(n){
+        case 'select':this.tone(880,.08,'triangle',.1);this.tone(1320,.08,'sine',.05,null,.03);break;
+        case 'place':this.tone(150,.25,'sine',.35,55);this.noise(.07,.18,2200);this.tone(440,.12,'triangle',.05,220);break;
+        case 'warn':this.tone(660,.15,'square',.06);this.tone(660,.15,'square',.06,null,.22);break;
+        case 'tick':this.tone(1050,.05,'square',.045);break;
+        case 'turn':this.tone(587,.18,'sine',.12);this.tone(880,.28,'sine',.1,null,.12);break;
+        case 'challenge':this.tone(55,1.5,'sawtooth',.22,40);this.tone(82,1.5,'sawtooth',.16,61);this.tone(110,1.2,'square',.06,73);this.noise(1.3,.25,500);break;
+        case 'ok':[523,659,784,1047].forEach((f,i)=>this.tone(f,.55,'triangle',.13,null,i*.1));break;
+        case 'fail':[392,311,247,196].forEach((f,i)=>this.tone(f,.5,'sawtooth',.09,null,i*.13));break;
+        case 'win':[392,523,659,784,1047].forEach((f,i)=>this.tone(f,.8,'triangle',.14,null,i*.12));break;
+        case 'lose':[330,294,262,196,147].forEach((f,i)=>this.tone(f,.7,'sawtooth',.08,null,i*.16));break;
+        case 'step':this.tone(520+Math.random()*80,.05,'sine',.05);break;
+      }
+    }catch(e){}
+  },
+  setBgm(on){this.bgmOn=on;lsSet('infnx_bgm',on?'1':'0');if(this.bgmG&&this.ctx)this.bgmG.gain.setTargetAtTime(on?.5:0,this.ctx.currentTime,.3);UI.syncAudioBtns();},
+  setSfx(on){this.sfxOn=on;lsSet('infnx_sfx',on?'1':'0');if(this.sfxG&&this.ctx)this.sfxG.gain.setTargetAtTime(on?.8:0,this.ctx.currentTime,.05);UI.syncAudioBtns();}
+};
+
+/* ===================== HOST (authoritative state owner: solo + online host 2–4P) ===================== */
+const Host={
+  S:null,active:false,guestSeqs:[0,0,0,0],analyzing:null,
+  start(S){this.S=S;this.active=true;this.persist();App.setState(S);},
+  stop(){this.active=false;this.S=null;this.analyzing=null;},
+  handle(actor,a){
+    if(!this.active||!this.S)return {ok:false,err:'ไม่มีเกมที่กำลังเล่น'};
+    const r=Rules.apply(this.S,actor,a,Date.now());
+    if(r.ok)this.commit(r.state);
+    return r;
+  },
+  startOnlineMatch(){
+    if(!this.active||!this.S||this.S.phase!=='lobby'||this.S.players.length<2)return;
+    const S2=Rules.clone(this.S);
+    S2.maxPlayers=S2.players.length;
+    S2.scores=Array(S2.players.length).fill(0);
+    S2.firstCount=Array(S2.players.length).fill(0);
+    S2.alive=Array(S2.players.length).fill(true);
+    Rules.startRound(S2,(Math.random()*S2.players.length)|0,Date.now());
+    S2.v++;
+    this.commit(S2);
+  },
+  commit(S2){
+    this.S=S2;
+    if((S2.phase==='roundEnd'||S2.phase==='matchEnd')&&S2.result&&!S2.result.analysis){
+      const k=S2.matchId+'|'+S2.result.round;
+      if(this.analyzing!==k){this.analyzing=k;this.analyze(S2);}
+    }
+    this.persist();Net.broadcast(S2);App.setState(S2);
+  },
+  analyze(S){
+    const mid=S.matchId,rd=S.result.round;
+    Engine.call('solve',{board:S.result.board,rows:S.result.rows||S.rows||7,cols:S.result.cols||S.cols||7,budget:300000}).then(r=>{
+      const cur=this.S;if(!this.active||!cur||cur.matchId!==mid||!cur.result||cur.result.round!==rd)return;
+      const S2=Rules.clone(cur);S2.result.analysis=r&&!r.error?r:{status:'UNKNOWN'};S2.v++;this.commit(S2);
+    });
+  },
+  tick(){if(!this.active||!this.S)return;const S2=Rules.tick(this.S,Date.now());if(S2)this.commit(S2);},
+  setConn(i,on){
+    if(!this.S)return;
+    const S2=Rules.clone(this.S);S2.conn=S2.conn||Array(S2.players.length).fill(true);S2.conn[i]=on;
+    this.S=S2;this.persist();Net.broadcast(S2);App.setState(S2);
+  },
+  persist(){
+    if(App.mode!=='host'||!this.S)return;
+    lsSet('infnx_host',JSON.stringify({code:Net.code,S:this.S,guestSeqs:this.guestSeqs,at:Date.now(),profile:App.profile}));
+  }
+};
+
+/* ===================== ONLINE P2P (WebRTC via PeerJS, 2–4 Players) ===================== */
+const PREFIX='infnx-v2-';
+const ICE=[
+  {urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},{urls:'stun:stun.cloudflare.com:3478'},
+  {urls:'turn:openrelay.metered.ca:80',username:'openrelayproject',credential:'openrelayproject'},
+  {urls:'turn:openrelay.metered.ca:443',username:'openrelayproject',credential:'openrelayproject'},
+  {urls:'turn:openrelay.metered.ca:443?transport=tcp',username:'openrelayproject',credential:'openrelayproject'}
+];
+
+const Net={
+  peer:null,conn:null,conns:new Map(),role:null,code:null,offset:0,offsetSet:false,connected:false,closed:true,lastSeq:0,retry:null,ping:null,
+  available(){return typeof window.Peer==='function';},
+  link(){return location.protocol.startsWith('http')?(location.origin+location.pathname+'?room='+this.code):this.code;},
+  hostStart(code,resume){
+    this.close(true);this.role='host';this.code=code;this.closed=false;this.conns=new Map();
+    if(!this.available()){UI.lobbyStatus('โหลดระบบเชื่อมต่อออนไลน์ไม่สำเร็จ กรุณาตรวจสอบอินเทอร์เน็ตแล้วลองใหม่');return;}
+    UI.lobbyStatus(resume?'กำลังกู้คืนห้องเดิม…':'กำลังเปิดห้อง…');
+    const p=new Peer(PREFIX+code,{config:{iceServers:ICE},debug:0});this.peer=p;
+    p.on('open',()=>{UI.lobbyHostReady(this.code);UI.renderLobbyPlayers(Host.S);Host.persist();});
+    p.on('connection',c=>{
+      c.on('data',m=>this.hostMsg(c,m));
+      c.on('close',()=>{
+        for(const [idx,cc] of this.conns.entries()){
+          if(cc===c){this.conns.delete(idx);Host.setConn(idx,false);UI.toast(`${Host.S&&Host.S.players[idx]?Host.S.players[idx].name:'ผู้เล่น'} ขาดการเชื่อมต่อ`,'warn');break;}
+        }
+      });
+      c.on('error',()=>{});
+    });
+    p.on('disconnected',()=>{if(!this.closed)setTimeout(()=>{try{if(!p.destroyed)p.reconnect();}catch(e){}},1500);});
+    p.on('error',e=>{
+      if(e.type==='unavailable-id'){
+        try{p.destroy()}catch(_){}
+        if(resume)setTimeout(()=>{if(!this.closed||this.role==='host')this.hostStart(code,true);},3000);
+        else{const nc=genCode();this.hostStart(nc,false);}
+      }else if(['network','server-error','socket-error','socket-closed'].includes(e.type)){
+        UI.lobbyStatus('เครือข่ายขัดข้อง กำลังลองเชื่อมต่อใหม่…');
+      }else UI.toast('ข้อผิดพลาดการเชื่อมต่อ: '+e.type,'bad');
+    });
+  },
+  hostMsg(c,m){
+    if(!m||typeof m!=='object')return;
+    const S=Host.S;if(!S)return;
+    if(m.t==='hello'){
+      const name=String(m.name||'').trim().slice(0,16)||'ผู้ท้าชิง';
+      const av=Number.isInteger(m.avatar)&&m.avatar>=0&&m.avatar<AVATARS.length?m.avatar:0;
+      // Check reconnect by name
+      const existIdx=S.players.findIndex((p,i)=>i>0&&p&&p.name===name);
+      if(existIdx>0){
+        const old=this.conns.get(existIdx);if(old&&old!==c)try{old.close()}catch(_){}
+        this.conns.set(existIdx,c);c._pidx=existIdx;
+        c.send({t:'welcome',idx:existIdx});
+        Host.setConn(existIdx,true);
+        UI.toast(`${name} กลับเข้าห้องแล้ว`);
+        return;
+      }
+      if(S.phase==='lobby'&&S.players.length<S.maxPlayers){
+        const idx=S.players.length;
+        const S2=Rules.clone(S);
+        S2.players.push({name,avatar:av,isBot:false});
+        S2.scores.push(0);S2.firstCount.push(0);S2.alive.push(true);S2.conn.push(true);
+        this.conns.set(idx,c);c._pidx=idx;
+        c.send({t:'welcome',idx});
+        UI.toast(`${name} เข้าร่วมห้อง (${S2.players.length}/${S2.maxPlayers})`);
+        if(S2.players.length>=S2.maxPlayers){
+          Rules.startRound(S2,(Math.random()*S2.players.length)|0,Date.now());
+        }
+        S2.v++;Host.commit(S2);
+        UI.renderLobbyPlayers(S2);
+      }else{
+        c.send({t:'reject',msg:'ห้องเต็มแล้ว หรือการแข่งขันเริ่มไปแล้ว (หากหลุดให้ใช้ชื่อเดิม)'});
+        setTimeout(()=>{try{c.close()}catch(_){}},600);
+      }
+    }else if(m.t==='act'){
+      const idx=c._pidx;
+      if(!Number.isInteger(idx)||this.conns.get(idx)!==c)return;
+      if(typeof m.seq!=='number'||m.seq<=(Host.guestSeqs[idx]||0)){this.broadcast(Host.S);return;}
+      Host.guestSeqs[idx]=m.seq;
+      const r=Host.handle(idx,m.a);
+      if(!r.ok){try{c.send({t:'err',msg:r.err})}catch(_){}this.broadcast(Host.S);}
+    }else if(m.t==='ping'){try{c.send({t:'pong',now:Date.now(),echo:m.at})}catch(_){}}
+  },
+  guestJoin(code){
+    this.close(true);this.role='guest';this.code=code;this.closed=false;this.offsetSet=false;
+    lsSet('infnx_guest',JSON.stringify({code,profile:App.profile,at:Date.now()}));
+    if(!this.available()){UI.lobbyStatus('โหลดระบบเชื่อมต่อออนไลน์ไม่สำเร็จ กรุณาตรวจสอบอินเทอร์เน็ตแล้วลองใหม่');return;}
+    UI.lobbyStatus('กำลังค้นหาห้อง '+code+' …');
+    const p=new Peer(undefined,{config:{iceServers:ICE},debug:0});this.peer=p;
+    p.on('open',()=>this.guestConnect());
+    p.on('disconnected',()=>{if(!this.closed)setTimeout(()=>{try{if(!p.destroyed)p.reconnect();}catch(e){}},1500);});
+    p.on('error',e=>{
+      if(e.type==='peer-unavailable'){UI.lobbyStatus('ไม่พบห้อง '+code+' หรือโฮสต์ออฟไลน์ — กำลังลองใหม่…');this.scheduleReconnect();}
+      else if(['network','server-error','socket-error','socket-closed'].includes(e.type)){UI.lobbyStatus('เครือข่ายขัดข้อง กำลังลองใหม่…');this.scheduleReconnect();}
+    });
+    clearInterval(this.ping);
+    this.ping=setInterval(()=>{if(this.role==='guest'&&this.conn&&this.conn.open)try{this.conn.send({t:'ping',at:Date.now()})}catch(_){}},4000);
+  },
+  guestConnect(){
+    if(this.closed||!this.peer||this.peer.destroyed)return;
+    if(this.peer.disconnected){try{this.peer.reconnect()}catch(_){}this.scheduleReconnect();return;}
+    const c=this.peer.connect(PREFIX+this.code,{reliable:true});let opened=false;
+    const to=setTimeout(()=>{if(!opened){try{c.close()}catch(_){}this.scheduleReconnect();}},10000);
+    c.on('open',()=>{
+      opened=true;clearTimeout(to);this.conn=c;this.connected=true;
+      c.send({t:'hello',name:App.profile.name,avatar:App.profile.avatar});
+      c.send({t:'ping',at:Date.now()});
+      UI.lobbyStatus('เชื่อมต่อแล้ว — รอโฮสต์เริ่มเกม…');App.netChanged();
+    });
+    c.on('data',m=>this.guestMsg(m));
+    c.on('close',()=>{
+      if(this.conn===c){
+        this.conn=null;this.connected=false;App.netChanged();
+        if(!this.closed){UI.toast('ขาดการเชื่อมต่อกับโฮสต์ — กำลังเชื่อมต่อใหม่…','warn');this.scheduleReconnect();}
+      }
+    });
+    c.on('error',()=>{});
+  },
+  scheduleReconnect(){if(this.retry||this.closed)return;this.retry=setTimeout(()=>{this.retry=null;this.guestConnect();},3000);},
+  guestMsg(m){
+    if(!m||typeof m!=='object')return;
+    if(m.t==='welcome'&&Number.isInteger(m.idx)){App.me=m.idx;}
+    else if(m.t==='state'&&m.s){
+      if(!this.offsetSet&&typeof m.now==='number')this.offset=m.now-Date.now();
+      if(m.s.phase==='lobby')UI.lobbyStatus(`อยู่ในห้อง ${this.code} (${m.s.players.length}/${m.s.maxPlayers} คน) — รอโฮสต์เริ่มเกม…`);
+      App.setState(m.s);
+    }
+    else if(m.t==='pong'){const rtt=Date.now()-m.echo;this.offset=m.now+rtt/2-Date.now();this.offsetSet=true;}
+    else if(m.t==='reject'){lsDel('infnx_guest');App.exit(false);UI.alert('ไม่สามารถเข้าร่วมห้องได้',m.msg);}
+    else if(m.t==='err')UI.toast(m.msg,'bad');
+  },
+  send(a){
+    if(!this.conn||!this.conn.open){UI.toast('ยังไม่ได้เชื่อมต่อกับโฮสต์ — กำลังลองใหม่','bad');return false;}
+    this.lastSeq=Math.max(this.lastSeq+1,Date.now());
+    try{this.conn.send({t:'act',seq:this.lastSeq,a});return true;}catch(e){return false;}
+  },
+  broadcast(S){
+    if(this.role!=='host')return;
+    const msg={t:'state',s:S,now:Date.now()};
+    for(const c of this.conns.values()){if(c&&c.open)try{c.send(msg)}catch(e){}}
+  },
+  close(silent){
+    this.closed=true;clearTimeout(this.retry);this.retry=null;clearInterval(this.ping);
+    try{this.conn&&this.conn.close()}catch(_){}
+    for(const c of this.conns.values())try{c.close()}catch(_){}
+    this.conns.clear();
+    try{this.peer&&this.peer.destroy()}catch(_){}
+    this.conn=null;this.peer=null;this.connected=false;this.role=null;
+  }
+};
+
+/* ===================== BOT CONTROLLER (SUPPORTS 1–3 BOTS IN 2–4P SOLO) ===================== */
+const Bot={
+  key:null,openKey:null,
+  reset(){this.key=null;this.openKey=null;},
+  check(S){
+    if(App.mode!=='solo'||!S)return;
+    let actor=null,k=null;
+    if(S.phase==='choose'&&S.players[S.chooser]&&S.players[S.chooser].isBot){actor=S.chooser;k='c';}
+    else if(S.phase==='place'&&S.players[S.turn]&&S.players[S.turn].isBot){actor=S.turn;k='p';}
+    else if(S.phase==='proof'&&S.players[S.prover]&&S.players[S.prover].isBot){actor=S.prover;k='v';}
+
+    if(actor!=null){
+      const key=S.matchId+'|'+S.round+'|'+S.turnNo+'|'+actor+'|'+k;
+      if(this.key!==key){
+        this.key=key;
+        const fn=k==='c'?this.choose:k==='p'?this.place:this.prove;
+        fn.call(this,S,actor).catch(e=>console.error(e));
+      }
+    }
+    // In 3–4P mode, if it's the human's turn after a bot placed, other bots wait 6s (giving human priority) then may open-challenge if truly impossible
+    if(S.phase==='place'&&S.players.length>=3&&S.turn===0&&S.turnNo>=1&&S.lastPlacer!==0){
+      const ok=S.matchId+'|'+S.round+'|'+S.turnNo+'|open';
+      if(this.openKey!==ok){
+        this.openKey=ok;
+        this.openWatch(S).catch(e=>console.error(e));
+      }
+    }
+  },
+  alive(S,ph){const c=Host.S;return Host.active&&c&&c.matchId===S.matchId&&c.round===S.round&&c.phase===ph&&c.turnNo===S.turnNo;},
+  async openWatch(S){
+    await sleep(6000);
+    if(!this.alive(S,'place'))return;
+    const watchers=[];
+    for(let i=1;i<S.players.length;i++)if(S.players[i].isBot&&S.alive[i]&&i!==S.lastPlacer)watchers.push(i);
+    if(!watchers.length)return;
+    const w=watchers[(Math.random()*watchers.length)|0];
+    const r=await Engine.call('challenge',{board:S.board,rows:S.rows||7,cols:S.cols||7,diff:S.players[w].diff});
+    if(r&&r.call&&this.alive(S,'place'))Host.handle(w,{type:'challenge',v:Host.S.v});
+  },
+  async choose(S,actor){
+    await sleep(1200);
+    if(this.alive(S,'choose'))Host.handle(actor,{type:'choose',first:(Math.random()*S.players.length)|0});
+  },
+  async place(S,actor){
+    const diff=S.players[actor].diff;const t0=Date.now();
+    const rows=S.rows||7,cols=S.cols||7;
+    if(Rules.canChallenge(S,actor)){
+      const r=await Engine.call('challenge',{board:S.board,rows,cols,diff});
+      if(!this.alive(S,'place'))return;
+      if(r&&r.call){await sleep(Math.max(0,1400-(Date.now()-t0)));if(this.alive(S,'place'))Host.handle(actor,{type:'challenge',v:Host.S.v});return;}
+    }
+    const need=Rules.needed(S);
+    if(need===0){if(Rules.canChallenge(S,actor)&&this.alive(S,'place'))Host.handle(actor,{type:'challenge',v:Host.S.v});return;}
+    let mv=await Engine.call('place',{board:S.board,rows,cols,supply:S.supply,needed:need,diff});
+    await sleep(Math.max(0,1500-(Date.now()-t0)));if(!this.alive(S,'place'))return;
+    let r=Array.isArray(mv)?Host.handle(actor,{type:'place',stones:mv,v:Host.S.v}):{ok:false};
+    if(!r.ok&&this.alive(S,'place')){mv=this.randomLegal(Host.S,need);Host.handle(actor,{type:'place',stones:mv,v:Host.S.v});}
+  },
+  randomLegal(S,need){
+    const cs=[];S.supply.forEach((x,c)=>{if(x>0)cs.push(c);});
+    const em=[];S.board.forEach((v,i)=>{if(v===-1)em.push(i);});
+    cs.sort(()=>Math.random()-.5);em.sort(()=>Math.random()-.5);
+    return cs.slice(0,need).map((c,j)=>({c,i:em[j]}));
+  },
+  async prove(S,actor){
+    await sleep(800);
+    const r=await Engine.call('solve',{board:S.board,rows:S.rows||7,cols:S.cols||7,budget:300000});
+    if(!this.alive(S,'proof'))return;
+    if(!r||r.status!=='SOLVABLE'){await sleep(2000);if(this.alive(S,'proof'))Host.handle(actor,{type:'giveUp'});return;}
+    const out={};
+    for(const c of Object.keys(r.paths)){
+      out[c]=[];
+      for(const i of r.paths[c]){
+        out[c].push(i);
+        if(!this.alive(S,'proof'))return;
+        Host.handle(actor,{type:'proofDraft',paths:out});
+        await sleep(65);
+      }
+    }
+    await sleep(600);if(this.alive(S,'proof'))Host.handle(actor,{type:'proofSubmit',paths:out});
+  }
+};
+
+/* ===================== RESULT REASON HELPER ===================== */
+function reasonText(S,R){
+  const pName=i=>(S.players[i]&&S.players[i].name)||('ผู้เล่น '+(i+1));
+  switch(R.code){
+    case 'proof_ok':return `${pName(R.prover)} พิสูจน์เส้นทางครบทุกสีสำเร็จ!`+(R.penalized!=null?` (${pName(R.penalized)} ค้านผิดพลาด -1 คะแนน)`:' (การค้านผิดพลาด)');
+    case 'proof_bad':return `${pName(R.prover)} ส่งหลักฐานไม่ถูกต้อง${R.detail?' — '+R.detail:''}`;
+    case 'giveup':return `${pName(R.prover)} ยอมแพ้การพิสูจน์`;
+    case 'timeout':return R.detail||`${pName(1-R.winner)} หมดเวลาวางหิน 3 นาที`;
+    case 'proof_timeout':return `${pName(R.prover)} หมดเวลาพิสูจน์ 5 นาที`;
+    default:return '';
+  }
+}
+
+/* ===================== UI / RENDERING (RESPONSIVE FIT, 2–4P, VARIABLE rows×cols BOARDS) ===================== */
+const UI={
+  pending:[],sel:null,proof:null,proofKey:null,pendKey:null,resultView:null,resultKey:null,
+  drag:false,shown:Array(49).fill(-3),lastSec:null,draftT:null,chipKey:null,fxT:null,modalClose:null,
+  vsKey:null,pCards:[],clockEl:null,clockT:null,clockL:null,ro:null,gridKey:null,rows:7,cols:7,
+
+  build(){
+    const svg=$('#paths');
+    const NS='http://www.w3.org/2000/svg';
+    const mk=(t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);return e;};
+    this.pg=[];
+    COLORS.forEach(C=>{
+      const g=mk('g',{});
+      const glow=mk('polyline',{stroke:C.hex,'stroke-width':48,opacity:.24});
+      const casing=mk('polyline',{stroke:'rgba(6,2,8,.82)','stroke-width':32,opacity:.95});
+      const line=mk('polyline',{stroke:C.hex,'stroke-width':20,opacity:.98});
+      const core=mk('polyline',{stroke:'rgba(255,255,255,.35)','stroke-width':6,opacity:.75});
+      const ghost=mk('circle',{r:30,fill:'rgba(10,4,12,.72)',stroke:C.hex,'stroke-width':6,'stroke-dasharray':'12 8'});
+      const gt=mk('text',{'text-anchor':'middle','dominant-baseline':'central','font-size':28,'font-weight':800,fill:C.hex,'font-family':'Cinzel,serif'});
+      gt.textContent=C.k;
+      const head=mk('circle',{r:15,fill:'#ffffff',stroke:C.hex,'stroke-width':7,class:'headdot'});
+      g.append(glow,casing,line,core,ghost,gt,head);svg.appendChild(g);
+      this.pg.push({g,glow,casing,line,core,ghost,gt,head});
+    });
+    this.ensureGrid(7,7);
+    this.pb=[];const pal=$('#palette');
+    COLORS.forEach((C,c)=>{
+      const b=h('button',{class:'pb',style:`--c:${C.hex};--cd:${C.dark};--tc:${C.tc}`,title:`${C.k} · ${C.n}`,'aria-label':`หินสี ${C.n} (${C.k})`,onclick:()=>this.pickColor(c)},h('span',{class:'gem',text:C.k}),h('span',{class:'cnt'}));
+      pal.appendChild(b);this.pb.push(b);
+    });
+
+    // Dynamic ResizeObserver so ANY rows×cols board ALWAYS has square cells & fits inside #boardWrap without clipping!
+    const fitBoard=()=>{
+      const wrap=$('#boardWrap'),brd=$('#board');if(!wrap||!brd)return;
+      const rect=wrap.getBoundingClientRect();
+      if(rect.width<20||rect.height<20)return;
+      const rows=this.rows||7,cols=this.cols||7;
+      const cs=Math.max(20,Math.floor(Math.min((rect.width-18)/(cols+0.72),(rect.height-18)/(rows+0.72))));
+      const pad=Math.max(12,Math.round(cs*0.36));
+      const bw=cols*cs+pad*2,bh=rows*cs+pad*2;
+      brd.style.setProperty('--bw',bw+'px');
+      brd.style.setProperty('--bh',bh+'px');
+      brd.style.setProperty('--pad',pad+'px');
+      brd.style.setProperty('--cs',cs+'px');
+      document.documentElement.style.setProperty('--bs',Math.min(bw,bh)+'px');
+    };
+    if(typeof ResizeObserver==='function'){
+      this.ro=new ResizeObserver(fitBoard);
+      this.ro.observe($('#boardWrap'));
+    }
+    window.addEventListener('resize',fitBoard);
+    this.fitBoard=fitBoard;
+
+    // Board pointer handling
+    const board=$('#board');
+    board.addEventListener('pointerdown',e=>{
+      Snd.unlock();const i=this.cellAt(e.clientX,e.clientY);if(i<0)return;e.preventDefault();
+      const m=this.mode();
+      if(m==='place')this.onPlaceTap(i);
+      else if(m==='proof'){this.drag=true;try{board.setPointerCapture(e.pointerId)}catch(_){}this.onProofDown(i);}
+    });
+    board.addEventListener('pointermove',e=>{
+      if(!this.drag)return;const i=this.cellAt(e.clientX,e.clientY,true);if(i>=0)this.onProofMove(i);
+    });
+    const end=()=>{this.drag=false;};
+    board.addEventListener('pointerup',end);board.addEventListener('pointercancel',end);
+
+    // Controls
+    $('#btnConfirm').onclick=()=>this.confirmPlace();
+    $('#btnCancel').onclick=()=>{this.pending=[];this.sel=null;this.render();};
+    $('#btnChallenge').onclick=()=>this.challenge();
+    $('#btnOpenChallenge').onclick=()=>this.challenge();
+    $('#pUndo').onclick=()=>{const P=this.proof;if(!P||P.cur==null)return;const p=P.paths[P.cur];if(p&&p.length>1){p.pop();this.proofChanged();}};
+    $('#pClear').onclick=()=>{const P=this.proof;if(!P||P.cur==null)return;const st=Rules.positions(App.S.board)[P.cur][0];P.paths[P.cur]=[st];this.proofChanged();};
+    $('#pReset').onclick=async()=>{if(await this.confirm('เริ่มพิสูจน์ใหม่?','เส้นทางทั้งหมดที่วาดไว้จะถูกลบ','เริ่มใหม่')){this.proof.paths={};this.proof.cur=null;this.proofChanged();}};
+    $('#pGiveup').onclick=async()=>{if(await this.confirm('ยอมแพ้การพิสูจน์?','ผู้ท้าทายจะชนะรอบนี้ทันที','ยอมแพ้',true))App.dispatch({type:'giveUp'});};
+    $('#pSubmit').onclick=()=>this.submitProof();
+    $('#resView').onclick=()=>{this.resultView=this.resultView==='proof'?'solution':'proof';this.render();};
+    $('#resNext').onclick=()=>{const S=App.S;if(S.phase==='matchEnd')Final.show(true);else App.dispatch({type:'continue'});};
+    $('#overlay').addEventListener('click',e=>{if(e.target===$('#overlay')&&this.modalClose)this.modalClose();});
+  },
+
+  ensureGrid(rows,cols){
+    const key=rows+'x'+cols;
+    if(this.gridKey===key)return;
+    this.gridKey=key;this.rows=rows;this.cols=cols;
+    const grid=$('#grid'),stones=$('#stones'),svg=$('#paths'),ct=$('#coordT'),cl=$('#coordL');
+    grid.style.gridTemplate=`repeat(${rows},1fr)/repeat(${cols},1fr)`;
+    stones.style.gridTemplate=`repeat(${rows},1fr)/repeat(${cols},1fr)`;
+    svg.setAttribute('viewBox',`0 0 ${cols*100} ${rows*100}`);
+    grid.replaceChildren();stones.replaceChildren();ct.replaceChildren();cl.replaceChildren();
+    this.cells=[];this.st=[];
+    const total=rows*cols;
+    for(let i=0;i<total;i++){
+      const c=h('div',{class:'cell','aria-label':`แถว ${((i/cols)|0)+1} คอลัมน์ ${i%cols+1}`});
+      grid.appendChild(c);this.cells.push(c);
+      const s=h('div',{class:'st'},h('i'));stones.appendChild(s);this.st.push(s);
+    }
+    for(let k=1;k<=cols;k++)ct.appendChild(h('span',{text:String(k)}));
+    for(let k=1;k<=rows;k++)cl.appendChild(h('span',{text:String(k)}));
+    this.shown=Array(total).fill(-3);
+    if(this.fitBoard)this.fitBoard();
+  },
+
+  ensureVsBar(S){
+    const n=S.players.length;
+    const key=n+'|'+App.me;
+    if(this.vsKey===key)return;
+    this.vsKey=key;
+    const bar=$('#vsbar');bar.replaceChildren();
+    bar.className='vsbar '+(n<=2?'p2':'multi');
+    this.pCards=[];
+    const mkCard=(idx,isOp)=>{
+      const o={
+        el:h('div',{class:'pcard'+(isOp?' op':'')}),
+        av:h('div',{class:'pav'}),name:h('div',{class:'pname'}),
+        pips:[0,1,2].map(()=>h('i',{class:'pip'})),
+        badge:h('span',{class:'badge'}),dot:h('i',{class:'cdot'})
+      };
+      o.el.append(o.av,h('div',{class:'pinfo'},o.name,h('div',{class:'pmeta'},...o.pips,o.badge)),o.dot);
+      this.pCards[idx]=o;
+      return o.el;
+    };
+    this.clockT=h('div',{class:'ct',text:'--:--'});
+    this.clockL=h('div',{class:'cl'});
+    this.clockEl=h('div',{class:'clock'},this.clockT,this.clockL);
+
+    if(n<=2){
+      const me=App.me,op=1-me;
+      bar.append(mkCard(me,false),this.clockEl,mkCard(op,true));
+    }else{
+      const pg=h('div',{class:'pgrid n'+n});
+      // Order starting from App.me clockwise
+      for(let k=0;k<n;k++){
+        const idx=(App.me+k)%n;
+        pg.appendChild(mkCard(idx,false));
+      }
+      bar.append(this.clockEl,pg);
+    }
+    requestAnimationFrame(()=>this.fitBoard&&this.fitBoard());
+  },
+
+  cellAt(x,y,strict){
+    const r=$('#grid').getBoundingClientRect();
+    const cols=this.cols||7,rows=this.rows||7;
+    const fx=(x-r.left)/r.width*cols,fy=(y-r.top)/r.height*rows;
+    if(fx<0||fy<0||fx>=cols||fy>=rows)return -1;
+    const cx=Math.floor(fx),cy=Math.floor(fy);
+    if(strict){const dx=fx-cx-.5,dy=fy-cy-.5;if(Math.abs(dx)>.42||Math.abs(dy)>.42)return -1;}
+    return cy*cols+cx;
+  },
+  mode(){
+    const S=App.S;if(!S)return 'wait';const me=App.me;
+    switch(S.phase){
+      case 'choose':return S.chooser===me?'choose':'wait';
+      case 'place':return (S.turn===me&&S.alive[me])?'place':'wait';
+      case 'proof':return S.prover===me?'proof':'wait';
+      case 'roundEnd':case 'matchEnd':return 'result';
+    }
+    return 'wait';
+  },
+  syncLocal(prev,S){
+    const me=App.me;
+    const pk=S.matchId+'|'+S.round+'|'+S.turnNo;
+    if(!(S.phase==='place'&&S.turn===me)||pk!==this.pendKey){this.pending=[];if(pk!==this.pendKey)this.sel=null;}
+    this.pendKey=pk;
+    if(S.phase==='proof'&&S.prover===me){
+      const k=S.matchId+'|'+S.round;
+      if(this.proofKey!==k){
+        this.proofKey=k;
+        const d=S.proofDraft&&Object.keys(S.proofDraft).length?Rules.clone(S.proofDraft):{};
+        this.proof={paths:d,cur:null};this.chipKey=null;
+      }
+    }else{this.proof=null;if(S.phase!=='proof')this.proofKey=null;}
+    if(S.result){
+      const rk=S.matchId+'|'+S.result.round;
+      if(this.resultKey!==rk){this.resultKey=rk;this.resultView=S.result.code==='proof_ok'?'proof':'solution';}
+    }
+  },
+  pickColor(c){
+    const S=App.S;if(this.mode()!=='place')return;Snd.unlock();
+    const rem=S.supply[c]-(this.pending.some(p=>p.c===c)?1:0);
+    if(rem<=0||this.pending.some(p=>p.c===c)){this.toast('สีนี้ใช้ไม่ได้ในตานี้','warn');return;}
+    if(this.pending.length>=Rules.needed(S)){this.toast('วางครบแล้ว — กดยืนยันหรือยกเลิก','warn');return;}
+    this.sel=this.sel===c?null:c;Snd.play('select');this.render();
+  },
+  onPlaceTap(i){
+    const S=App.S;
+    if(S.board[i]===-2){this.toast('ช่องนี้เป็นช่องว่างนอกกระดาน','warn');return;}
+    if(S.board[i]>=0){this.toast('ช่องนี้มีหินอยู่แล้ว','warn');return;}
+    const pi=this.pending.findIndex(p=>p.i===i);
+    if(pi>=0){this.pending.splice(pi,1);Snd.play('select');this.render();return;}
+    const need=Rules.needed(S);
+    if(need===0){this.toast('วางหินเพิ่มไม่ได้แล้ว — ต้องประกาศว่าเป็นไปไม่ได้','warn');return;}
+    if(this.pending.length>=need){this.toast('วางครบแล้ว — กดยืนยันหรือแตะหินที่วางเพื่อเอาออก','warn');return;}
+    if(this.sel==null){this.toast('เลือกสีหินจากแถบด้านล่างก่อน','warn');return;}
+    if(this.pending.some(p=>p.c===this.sel)){this.toast('หินสองเม็ดในตาเดียวต้องเป็นคนละสี','bad');return;}
+    this.pending.push({c:this.sel,i});this.sel=null;Snd.play('place');this.render();
+  },
+  confirmPlace(){
+    const S=App.S;const need=Rules.needed(S);
+    if(this.pending.length!==need){this.toast(`ต้องวางหิน ${need} เม็ด`,'warn');return;}
+    const r=App.dispatch({type:'place',stones:this.pending.map(p=>({c:p.c,i:p.i})),v:S.v});
+    if(r&&r.ok){this.pending=[];this.sel=null;$('#btnConfirm').disabled=true;}
+  },
+  async challenge(){
+    const S=App.S;if(!Rules.canChallenge(S,App.me))return;
+    const prov=S.players[S.lastPlacer];
+    const penNote=S.players.length>=3?' (กติกา 3–4 คน: หากค้านผิด คุณจะถูกหัก 1 คะแนน ขั้นต่ำ 0)':'';
+    if(!await this.confirm('ประกาศว่าเป็นไปไม่ได้?',`${prov.name} จะต้องพิสูจน์ภายใน 5 นาทีว่าทุกสีบนกระดานเชื่อมต่อได้พร้อมกัน — ถ้าพิสูจน์ได้ ${prov.name} จะชนะรอบนี้${penNote}`,'ประกาศเลย!',true))return;
+    this.pending=[];this.sel=null;App.dispatch({type:'challenge',v:App.S.v});
+  },
+
+  // ---- proof drawing ----
+  isComplete(c){
+    const P=this.proof,S=App.S;const p=P&&P.paths[c];if(!p||p.length<6)return false;
+    const pos=Rules.positions(S.board)[c];const last=p[p.length-1];
+    if(pos.length===2)return S.board[last]===c&&last!==p[0];
+    return S.board[last]===-1;
+  },
+  ownerOf(i){const P=this.proof;for(const k in P.paths){if(P.paths[k].includes(i))return +k;}return -1;},
+  tryExtend(c,i,quiet){
+    const P=this.proof,S=App.S;const p=P.paths[c];if(!p||!p.length)return false;const head=p[p.length-1];
+    if(p.length>=2&&p[p.length-2]===i){p.pop();this.proofChanged();return true;}
+    const pos=Rules.positions(S.board)[c];if(pos.length===2&&this.isComplete(c))return false;
+    if(!Rules.isAdj(head,i,S.cols||7)){if(!quiet)this.toast('เดินได้เฉพาะขึ้น ลง ซ้าย ขวา ทีละช่อง','warn');return false;}
+    if(S.board[i]===-2){if(!quiet)this.toast('เดินผ่านช่องว่างนอกกระดานไม่ได้','bad');return false;}
+    const ow=this.ownerOf(i);if(ow>=0){if(!quiet)this.toast(ow===c?'เส้นทางวนกลับช่องเดิมไม่ได้':`ทับเส้นทางสี ${COLORS[ow].k} ไม่ได้`,'bad');return false;}
+    if(S.board[i]===-1){p.push(i);Snd.play('step');this.proofChanged();return true;}
+    if(S.board[i]===c&&i!==p[0]){
+      if(p.length+1>=6){p.push(i);Snd.play('ok');this.proofChanged();return true;}
+      if(!quiet)this.toast('เส้นทางต้องยาวอย่างน้อย 6 ช่อง (รวมหินทั้งสอง) — ลองอ้อมไปก่อน','warn');return false;
+    }
+    if(!quiet)this.toast('เส้นทางผ่านหินเม็ดอื่นไม่ได้','bad');return false;
+  },
+  onProofDown(i){
+    const P=this.proof,S=App.S;if(!P)return;
+    if(S.board[i]===-2)return;
+    if(S.board[i]>=0){
+      const c=S.board[i];const p=P.paths[c];
+      if(p&&p.length&&p[p.length-1]===i&&!this.isComplete(c)){P.cur=c;this.render();return;}
+      if(P.cur===c&&p&&this.tryExtend(c,i,true))return;
+      P.paths[c]=[i];P.cur=c;Snd.play('select');this.proofChanged();return;
+    }
+    for(const k in P.paths){const p=P.paths[k];if(p.length&&p[p.length-1]===i){P.cur=+k;this.render();return;}}
+    if(P.cur!=null){
+      const p=P.paths[P.cur];const idx=p?p.indexOf(i):-1;
+      if(idx>0){p.length=idx+1;this.proofChanged();return;}
+      if(this.tryExtend(P.cur,i))return;
+    }
+    const ow=this.ownerOf(i);if(ow>=0){const p=P.paths[ow];P.cur=ow;p.length=p.indexOf(i)+1;this.proofChanged();return;}
+    if(P.cur==null)this.toast('แตะที่หินสีเพื่อเริ่มลากเส้นทาง','warn');
+  },
+  onProofMove(i){
+    const P=this.proof;if(!P||P.cur==null)return;
+    const p=P.paths[P.cur];if(!p||!p.length||p[p.length-1]===i)return;
+    this.tryExtend(P.cur,i,true);
+  },
+  proofChanged(){
+    this.render();
+    if(App.mode&&this.proof){
+      clearTimeout(this.draftT);
+      this.draftT=setTimeout(()=>{
+        if(this.proof&&App.S&&App.S.phase==='proof'&&App.S.prover===App.me)
+          App.dispatch({type:'proofDraft',paths:this.proof.paths},true);
+      },250);
+    }
+  },
+  submitProof(){
+    const S=App.S,P=this.proof;if(!P)return;
+    const pos=Rules.positions(S.board);const miss=[];const out={};
+    pos.forEach((p,c)=>{if(p.length){if(!this.isComplete(c))miss.push(COLORS[c].k);out[c]=(P.paths[c]||[]).slice();}});
+    if(miss.length){this.toast('ยังเชื่อมไม่ครบ: สี '+miss.join(', '),'bad');return;}
+    clearTimeout(this.draftT);App.dispatch({type:'proofSubmit',paths:out});
+  },
+
+  // ---- rendering ----
+  render(){
+    const S=App.S;if(!S)return;const mode=this.mode();
+    $('#gRound').textContent=S.phase==='lobby'?'รอผู้เล่น':`รอบ ${S.round}/${S.maxRounds}`;
+    const gb=$('#gBoard');
+    if(S.boardInfo){gb.hidden=false;gb.textContent=`#${S.boardInfo.id} ${S.boardInfo.name}`;gb.title=`กระดาน #${S.boardInfo.id}: ${S.boardInfo.name}`;}
+    else gb.hidden=true;
+    const room=$('#gRoom');room.hidden=!(App.mode==='host'||App.mode==='guest');room.textContent='ห้อง '+(Net.code||'');
+    this.ensureVsBar(S);
+    for(let i=0;i<S.players.length;i++)this.card(this.pCards[i],S,i);
+    document.querySelectorAll('#ctrl .cpane').forEach(p=>p.classList.toggle('on',p.dataset.p===mode));
+    $('#board').classList.toggle('frozen',S.phase==='proof');
+    this.renderBoard(S,mode);
+    if(mode==='place')this.renderPlace(S);
+    else if(mode==='proof')this.renderProof(S);
+    else if(mode==='wait')this.renderWait(S);
+    else if(mode==='choose')this.renderChoose(S);
+    else if(mode==='result')this.renderResult(S);
+    this.tickClock(true);
+    requestAnimationFrame(()=>this.fitBoard&&this.fitBoard());
+  },
+  card(o,S,i){
+    if(!o)return;
+    const P=S.players[i];
+    o.av.textContent=P?avEmoji(P.avatar,i):'❔';
+    o.name.textContent=P?P.name:'กำลังรอ…';
+    o.pips.forEach((p,k)=>p.classList.toggle('on',(S.scores[i]||0)>k));
+    let b='';
+    const isAlive=!S.alive||S.alive[i];
+    const act=isAlive&&((S.phase==='place'&&S.turn===i)||(S.phase==='choose'&&S.chooser===i)||(S.phase==='proof'&&S.prover===i));
+    if(!isAlive)b='ตกรอบนี้';
+    else if(S.phase==='place'&&S.turn===i)b='วางหิน';
+    else if(S.phase==='choose'&&S.chooser===i)b='เลือกผู้เริ่ม';
+    else if(S.phase==='proof')b=S.prover===i?'ผู้พิสูจน์':(S.judge===i?'ผู้ค้าน':'');
+    if(i===App.me&&!b)b='คุณ';
+    o.badge.textContent=b;
+    o.el.classList.toggle('act',act);
+    o.el.classList.toggle('out',!isAlive);
+    const online=App.mode==='host'||App.mode==='guest';o.dot.hidden=!online;
+    let on=true;
+    if(online){if(i===App.me)on=App.mode==='host'?true:Net.connected;else on=App.mode==='host'?!!(S.conn&&S.conn[i]):Net.connected;}
+    o.dot.classList.toggle('off',!on);
+  },
+  renderBoard(S,mode){
+    const rows=S.rows||7,cols=S.cols||7,C=rows*cols;
+    this.ensureGrid(rows,cols);
+    const pend=mode==='place'?this.pending:[];const board=S.board;
+    const presetSet=new Set(S.presetCells||[]);
+    const cnt=Array(14).fill(0);board.forEach(v=>{if(v>=0)cnt[v]++;});pend.forEach(p=>cnt[p.c]++);
+    const need=Rules.needed(S);
+    let can=new Set();
+    if(mode==='place'&&this.sel!=null&&pend.length<need)board.forEach((v,i)=>{if(v===-1&&!pend.some(p=>p.i===i))can.add(i);});
+    let paths=null,cur=null;
+    if(mode==='proof'&&this.proof){
+      paths=this.proof.paths;cur=this.proof.cur;
+      if(cur!=null&&!(Rules.positions(board)[cur].length===2&&this.isComplete(cur))){
+        const p=paths[cur];
+        if(p&&p.length){
+          const head=p[p.length-1];
+          for(const n of [head-cols,head+cols,head-1,head+1]){
+            if(n<0||n>=C||!Rules.isAdj(head,n,cols))continue;
+            if(board[n]===-2||this.ownerOf(n)>=0)continue;
+            if(board[n]===-1||(board[n]===cur&&n!==p[0]&&p.length+1>=6))can.add(n);
+          }
+        }
+      }
+    }else if(S.phase==='proof')paths=S.proofDraft;
+    else if(mode==='result'&&S.result){paths=this.resultView==='proof'?S.result.proofPaths:(S.result.analysis&&S.result.analysis.paths)||null;}
+
+    for(let i=0;i<C;i++){
+      this.cells[i].classList.toggle('void',board[i]===-2);
+      this.cells[i].classList.toggle('can',can.has(i));
+      const pp=pend.find(p=>p.i===i);const c=board[i]>=0?board[i]:(pp?pp.c:-1);const el=this.st[i];
+      if(c>=0){
+        const Cl=COLORS[c];
+        if(this.shown[i]!==c){
+          el.style.setProperty('--c',Cl.hex);el.style.setProperty('--cd',Cl.dark);el.style.setProperty('--tc',Cl.tc);
+          el.firstChild.textContent=Cl.k;el.classList.remove('drop');void el.offsetWidth;el.classList.add('drop');
+        }
+        el.classList.add('on');
+        el.classList.toggle('pend',!!pp);
+        el.classList.toggle('preset',presetSet.has(i));
+        el.classList.toggle('last',S.phase==='place'&&S.lastPlaced.includes(i)&&S.lastPlacer!==App.me);
+        el.classList.toggle('single',cnt[c]===1);
+      }else{el.classList.remove('on','pend','preset','last','single','drop');}
+      this.shown[i]=c;
+    }
+    this.renderPaths(paths,board,cur,rows,cols);
+  },
+  renderPaths(paths,board,cur,rows=7,cols=7){
+    for(let c=0;c<14;c++){
+      const G=this.pg[c];const p=paths&&paths[c];
+      if(!p||!p.length){G.g.style.display='none';continue;}
+      G.g.style.display='';
+      const pts=p.map(i=>`${(i%cols)*100+50},${((i/cols)|0)*100+50}`).join(' ');
+      G.glow.setAttribute('points',pts);
+      G.casing.setAttribute('points',pts);
+      G.line.setAttribute('points',pts);
+      G.core.setAttribute('points',pts);
+      const last=p[p.length-1];
+      const x=(last%cols)*100+50,y=((last/cols)|0)*100+50;
+      const ghost=board[last]===-1&&p.length>=6;
+      G.ghost.style.display=ghost?'':'none';G.gt.style.display=ghost?'':'none';
+      if(ghost){G.ghost.setAttribute('cx',x);G.ghost.setAttribute('cy',y);G.gt.setAttribute('x',x);G.gt.setAttribute('y',y);}
+      const showHead=c===cur&&!ghost&&board[last]===-1;
+      G.head.style.display=showHead||(c===cur&&p.length===1)?'':'none';
+      G.head.setAttribute('cx',x);G.head.setAttribute('cy',y);
+    }
+  },
+  renderPlace(S){
+    const need=Rules.needed(S);const canCh=Rules.canChallenge(S,App.me);
+    let hint;
+    if(need===0)hint='วางหินเพิ่มไม่ได้แล้ว — ต้องประกาศว่าเป็นไปไม่ได้';
+    else if(S.turnNo===0)hint=`ตาเปิดเกม: วางหิน 1 เม็ด (${this.pending.length}/1)`;
+    else if(need===1)hint=`วางหินเม็ดสุดท้าย (${this.pending.length}/1)`;
+    else hint=`วางหิน 2 เม็ดคนละสี (${this.pending.length}/2)`+(canCh?' หรือประกาศว่าเป็นไปไม่ได้':'');
+    if(this.sel!=null&&this.pending.length<need)hint=`เลือกสี ${COLORS[this.sel].k} · ${COLORS[this.sel].n} — แตะช่องว่างบนกระดาน`;
+    $('#placeHint').textContent=hint;
+    this.pb.forEach((b,c)=>{
+      const used=this.pending.some(p=>p.c===c);const rem=S.supply[c]-(used?1:0);
+      b.querySelector('.cnt').textContent='●'.repeat(Math.max(0,rem));
+      b.classList.toggle('off',rem<=0||used||this.pending.length>=need);
+      b.classList.toggle('sel',this.sel===c);
+    });
+    $('#btnConfirm').disabled=this.pending.length!==need||need===0;
+    $('#btnCancel').disabled=!this.pending.length;
+    const bc=$('#btnChallenge');bc.disabled=!canCh;bc.parentElement.hidden=!canCh&&S.turnNo===0;
+  },
+  renderProof(S){
+    const P=this.proof;if(!P)return;
+    const pos=Rules.positions(S.board);const present=[];pos.forEach((p,c)=>{if(p.length)present.push(c);});
+    const ck=present.join(',');const box=$('#proofChips');
+    if(this.chipKey!==ck){
+      this.chipKey=ck;box.replaceChildren();this.chips={};
+      for(const c of present){
+        const C=COLORS[c];const lv=h('span',{class:'lenv'});
+        const chip=h('button',{class:'pc',style:`--c:${C.hex};--cd:${C.dark};--tc:${C.tc}`,onclick:()=>{
+          if(!P.paths[c]||!P.paths[c].length)P.paths[c]=[pos[c][0]];
+          P.cur=c;Snd.play('select');this.render();
+        }},h('span',{class:'gem',text:C.k}),lv);
+        box.appendChild(chip);this.chips[c]={chip,lv};
+      }
+    }
+    let done=0;
+    for(const c of present){
+      const o=this.chips[c];if(!o)continue;const p=P.paths[c]||[];const ok=this.isComplete(c);if(ok)done++;
+      o.lv.textContent=ok?'✓ '+p.length:`${p.length}/6${pos[c].length===1?' (เดี่ยว)':''}`;
+      o.chip.classList.toggle('ok',ok);o.chip.classList.toggle('cur',P.cur===c);
+    }
+    const lb=$('#lenbar');lb.replaceChildren();
+    if(P.cur!=null){
+      const p=P.paths[P.cur]||[];const C=COLORS[P.cur];lb.style.setProperty('--c',C.hex);
+      for(let k=0;k<6;k++)lb.appendChild(h('i',{class:k<p.length?'on':''}));
+      lb.appendChild(h('span',{text:` ${p.length} ช่อง (ขั้นต่ำ 6)`}));
+      $('#proofHint').textContent=pos[P.cur].length===2?`สี ${C.k}: ลากจากหินไปหาหินคู่ (≥ 6 ช่อง)`:`สี ${C.k} (เดี่ยว): ลาก ≥ 6 ช่อง จบที่ช่องว่าง`;
+    }else $('#proofHint').textContent=`พิสูจน์ทุกสีพร้อมกัน (${done}/${present.length}) — แตะหินแล้วลาก`;
+    $('#pSubmit').disabled=done!==present.length;
+    $('#pSubmit').textContent=`ส่งหลักฐาน (${done}/${present.length})`;
+    $('#pUndo').disabled=P.cur==null;$('#pClear').disabled=P.cur==null;
+  },
+  renderWait(S){
+    const me=App.me;let t='',s='';
+    const actIdx=S.phase==='choose'?S.chooser:(S.phase==='place'?S.turn:S.prover);
+    const actP=(actIdx!=null&&S.players[actIdx])||{name:'ผู้เล่น',isBot:false};
+    if(S.phase==='lobby'){t=`รอผู้เล่น (${S.players.length}/${S.maxPlayers})…`;s='ส่งรหัสห้องให้เพื่อนเข้าร่วม';}
+    else if(S.phase==='choose'){t=`${actP.name} กำลังเลือกผู้วางหินก่อน…`;s='หากไม่เลือกภายในเวลา ผู้เลือกจะเริ่มก่อนอัตโนมัติ';}
+    else if(S.phase==='place'){
+      t=actP.isBot?`${actP.name} กำลังครุ่นคิด…`:`${actP.name} กำลังวางหิน…`;
+      s=S.players.length>=3&&Rules.canChallenge(S,me)?'สิทธิ์ค้านร่วม (3–4 คน): หากเห็นว่ากระดานเป็นไปไม่ได้ กดค้านได้ทันที!':'ตรวจกระดานระหว่างรอตาของคุณ';
+    }
+    else if(S.phase==='proof'){t=`${actP.name} กำลังพิสูจน์เส้นทาง…`;s=S.judge===me?'คุณคือผู้ค้าน — ระบบจะตรวจหลักฐานอย่างเป็นกลาง':'กำลังรับชมการพิสูจน์';}
+    $('#waitText').textContent=t;$('#waitSub').textContent=s;
+    const oc=$('#btnOpenChallenge');
+    oc.hidden=!(S.phase==='place'&&S.players.length>=3&&Rules.canChallenge(S,me));
+  },
+  renderChoose(S){
+    const n=S.players.length;
+    $('#chooseText').textContent=S.round===1?'ปีศาจสุ่มให้คุณเป็นผู้เลือกผู้วางหินก่อน':(n<=2?'คุณแพ้รอบที่แล้ว จึงได้สิทธิ์เลือกผู้เริ่ม':'คุณมีคะแนนต่ำสุด จึงได้สิทธิ์เลือกผู้เริ่มรอบนี้');
+    $('#chooseSub').textContent='ผู้เริ่มวางหิน 1 เม็ด หลังจากนั้นผลัดกันวางตาละ 2 เม็ด';
+    const box=$('#chooseBtns');box.replaceChildren();
+    S.players.forEach((p,idx)=>{
+      const label=idx===App.me?'ฉันวางก่อน':`ให้ ${p.name} เริ่ม`;
+      box.appendChild(h('button',{class:'btn'+(idx===App.me?' gold':''),text:label,onclick:()=>App.dispatch({type:'choose',first:idx})}));
+    });
+  },
+  renderResult(S){
+    const R=S.result;if(!R)return;const me=App.me;const win=R.winner===me;
+    const box=$('#resBox');box.classList.toggle('win',win);box.classList.toggle('lose',!win);
+    $('#resTitle').textContent=S.phase==='matchEnd'?(S.matchWinner===me?'คุณชนะการแข่งขัน!':`${S.players[S.matchWinner].name} ชนะการแข่งขัน`):(win?'คุณชนะรอบนี้!':`${S.players[R.winner].name} ชนะรอบนี้`);
+    $('#resReason').textContent=reasonText(S,R);
+    $('#resScore').textContent=S.players.map((p,i)=>`${p.name.slice(0,8)} ${S.scores[i]}`).join(' · ');
+    const A=R.analysis;let an;
+    if(!A)an='⏳ ปีศาจกำลังตรวจสอบกระดาน…';
+    else if(A.status==='SOLVABLE')an=this.resultView==='proof'&&R.proofPaths?'แสดงหลักฐานที่ผู้พิสูจน์ส่ง':'ผลตรวจ: กระดานนี้เชื่อมต่อได้ — แสดงทางออกตัวอย่าง';
+    else if(A.status==='IMPOSSIBLE')an='ผลตรวจ: กระดานนี้เป็นไปไม่ได้จริง — '+(A.diag||'');
+    else an='ผลตรวจ: เกินขีดจำกัดการคำนวณ (ไม่ทราบผล)';
+    $('#resAnalysis').textContent=an;
+    $('#resView').hidden=!R.proofPaths||!(A&&A.paths);
+    $('#resNext').textContent=S.phase==='matchEnd'?'ดูผลสรุปการแข่งขัน':'รอบถัดไป (สุ่มกระดานใหม่)';
+  },
+
+  renderLobbyPlayers(S){
+    const box=$('#roomPlayers');if(!box||!S)return;
+    box.replaceChildren(...S.players.map((p,i)=>h('span',{class:'rp',text:`${avEmoji(p.avatar,i)} ${p.name}${i===0?' (โฮสต์)':''}`})));
+    const st=$('#lStartNow');
+    if(st){
+      st.disabled=S.players.length<2;
+      st.textContent=S.players.length>=2?`เริ่มเกมเลย (${S.players.length}/${S.maxPlayers} คน)`:`เริ่มเกมเลย (รอผู้เล่น ≥ 2 คน)`;
+    }
+  },
+
+  tickClock(immediate){
+    const S=App.S;if(!this.clockEl)return;
+    if(!S||!S.deadline){
+      this.clockT.textContent='--:--';
+      this.clockL.textContent=S&&S.phase==='matchEnd'?'จบการแข่งขัน':'รอเริ่ม';
+      this.clockEl.classList.remove('warn','urgent');this.lastSec=null;return;
+    }
+    const rem=Math.max(0,S.deadline-App.now());
+    const sec=Math.ceil(rem/1000);
+    this.clockT.textContent=fmt(rem);
+    const lbls={choose:'เลือกผู้เริ่ม',place:'เวลาวางหิน',proof:'เวลาพิสูจน์',roundEnd:'รอบถัดไป'};
+    this.clockL.textContent=lbls[S.phase]||'';
+    const activeTimer=S.phase==='place'||S.phase==='proof';
+    const isMyClock=(S.phase==='place'&&S.turn===App.me)||(S.phase==='proof'&&S.prover===App.me)||(S.phase==='choose'&&S.chooser===App.me);
+    this.clockEl.classList.toggle('warn',activeTimer&&sec<=30&&sec>10);
+    this.clockEl.classList.toggle('urgent',activeTimer&&sec<=10&&sec>0);
+    if(!immediate&&activeTimer&&isMyClock&&sec!==this.lastSec){
+      if(sec===30)Snd.play('warn');
+      else if(sec<=10&&sec>0)Snd.play('tick');
+    }
+    this.lastSec=sec;
+  },
+
+  syncAudioBtns(){
+    $('#mBgm').textContent='🎵 BGM: '+(Snd.bgmOn?'เปิด':'ปิด');
+    $('#mSfx').textContent='🔊 เสียงเอฟเฟกต์: '+(Snd.sfxOn?'เปิด':'ปิด');
+    $('#gBgm').classList.toggle('off',!Snd.bgmOn);
+    $('#gSfx').classList.toggle('off',!Snd.sfxOn);
+  },
+  lobbyStatus(msg){$('#lobbyStatus').textContent=msg||'';},
+  lobbyHostReady(code){
+    $('#hostBox').hidden=false;$('#hostCode').textContent=code;
+    this.lobbyStatus('เปิดห้องแล้ว — ส่งรหัสหรือลิงก์ให้เพื่อนเข้าร่วม');
+  },
+  toast(msg,kind){
+    const t=h('div',{class:'tst'+(kind?' '+kind:''),text:msg});
+    $('#toast').appendChild(t);
+    setTimeout(()=>{t.style.opacity='0';t.style.transition='opacity .3s';setTimeout(()=>t.remove(),320);},3000);
+  },
+  fx(big,sub,good){
+    const box=$('#fx');clearTimeout(this.fxT);
+    box.className='';void box.offsetWidth;
+    $('#fxBig').textContent=big;$('#fxSub').textContent=sub||'';
+    box.classList.add('on');if(good)box.classList.add('good');
+    this.fxT=setTimeout(()=>{box.className='';},2350);
+  },
+  reactBoard(){const b=$('#board');b.classList.remove('react');void b.offsetWidth;b.classList.add('react');},
+  showScreen(id){
+    document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));
+    if(id==='scr-game')requestAnimationFrame(()=>this.fitBoard&&this.fitBoard());
+  },
+  showModal(nodes,onClose){
+    const m=$('#modal');m.replaceChildren(...(Array.isArray(nodes)?nodes:[nodes]));
+    this.modalClose=onClose||(()=>this.closeModal());
+    $('#overlay').classList.add('on');
+  },
+  closeModal(){$('#overlay').classList.remove('on');this.modalClose=null;},
+  alert(title,msg){
+    return new Promise(res=>{
+      const done=()=>{this.closeModal();res();};
+      this.showModal([
+        h('h2',{text:title}),
+        h('p',{text:msg,style:'text-align:center'}),
+        h('div',{class:'row'},h('button',{class:'btn gold',text:'ตกลง',onclick:done}))
+      ],done);
+    });
+  },
+  confirm(title,msg,okText='ยืนยัน',danger=false){
+    return new Promise(res=>{
+      const done=v=>{this.closeModal();res(v);};
+      this.showModal([
+        h('h2',{text:title}),
+        h('p',{text:msg,style:'text-align:center'}),
+        h('div',{class:'row'},
+          h('button',{class:'btn',text:'ยกเลิก',onclick:()=>done(false)}),
+          h('button',{class:'btn '+(danger?'danger':'gold'),text:okText,onclick:()=>done(true)})
+        )
+      ],()=>done(false));
+    });
+  }
+};
+
+/* ===================== MATCH INTRO & FINAL VICTORY ===================== */
+const Intro={
+  shownId:null,
+  show(S){
+    if(!S||S.players.length<2||this.shownId===S.matchId)return;
+    this.shownId=S.matchId;
+    const quotes=[
+      '“กระดานออบซิเดียนเปลี่ยนรูปทุกรอบ มีเพียงสายตาที่เฉียบคมเท่านั้นจึงจะอยู่รอด”',
+      '“วางกับดักให้แนบเนียน หรือชิงค้านความลวงก่อนใครจะทันสังเกต”',
+      '“ผู้ชนะเพียงหนึ่งเดียวเท่านั้นที่จะเดินออกจากห้องโถงแห่งพันธสัญญา”'
+    ];
+    const vsNodes=[];
+    S.players.forEach((p,i)=>{
+      if(i>0)vsNodes.push(h('div',{class:'x',text:'VS'}));
+      vsNodes.push(h('div',{class:'pp'},h('div',{class:'pav',text:avEmoji(p.avatar,i)}),h('div',{text:p.name})));
+    });
+    UI.showModal([
+      h('h2',{text:`พันธสัญญา ${S.players.length} ผู้ท้าชิง`}),
+      h('div',{class:'vs'},...vsNodes),
+      h('p',{class:'quote',text:quotes[(Math.random()*quotes.length)|0]}),
+      h('p',{text:`สุ่มกระดานไม่ซ้ำจากคลัง 100 แบบ (หลากขนาด & รูปร่างแปลกใหม่) · ชนะครบ 3 รอบก่อน (สูงสุด ${S.maxRounds} รอบ)`,style:'text-align:center;color:var(--muted);font-size:12px'}),
+      h('div',{class:'row'},h('button',{class:'btn gold',text:'เข้าสู่กระดาน',onclick:()=>UI.closeModal()}))
+    ]);
+  }
+};
+
+const Final={
+  shownId:null,
+  show(force){
+    const S=App.S;if(!S||S.phase!=='matchEnd')return;
+    if(!force&&this.shownId===S.matchId)return;
+    this.shownId=S.matchId;
+    const win=S.matchWinner===App.me;
+    const wP=S.players[S.matchWinner];
+    const boardScore=S.players.map((p,i)=>({p,i,sc:S.scores[i]})).sort((a,b)=>b.sc-a.sc);
+    UI.showModal([
+      h('div',{class:'trophy',text:win?'🏆':'💀'}),
+      h('h2',{text:win?'คุณคือผู้ชนะแห่งพันธสัญญา!':`${wP.name} คว้าชัยชนะ`}),
+      h('div',{style:'display:flex;flex-direction:column;gap:5px;margin:8px 0'},
+        ...boardScore.map((x,rank)=>h('div',{style:'display:flex;justify-content:space-between;padding:6px 12px;border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.35);font-size:14px'},
+          h('span',{text:`#${rank+1} ${avEmoji(x.p.avatar,x.i)} ${x.p.name}`}),
+          h('b',{style:'color:var(--gold2);font-family:Cinzel,serif',text:`${x.sc} คะแนน`})
+        ))
+      ),
+      h('p',{class:'quote',text:win?'“ปีศาจก้มศีรษะให้แก่ปัญญาอันเฉียบคมของคุณ”':'“ความผิดพลาดเพียงครั้งเดียวในห้องโถงนี้ มีราคาที่ต้องจ่ายเสมอ”'}),
+      h('div',{class:'row'},
+        h('button',{class:'btn',text:'ดูหน้ากระดาน',onclick:()=>UI.closeModal()}),
+        h('button',{class:'btn gold',text:'ดวลใหม่อีกครั้ง',onclick:()=>{UI.closeModal();App.dispatch({type:'rematch'});}})
+      ),
+      h('div',{class:'row',style:'margin-top:6px'},
+        h('button',{class:'btn',text:'กลับเมนูหลัก',onclick:()=>{UI.closeModal();App.exit(false);}})
+      )
+    ]);
+  }
+};
+
+/* ===================== TUTORIAL & BUILT-IN RULE TESTS ===================== */
+const Help={
+  show(){
+    UI.showModal([
+      h('h2',{text:'📜 กฎแห่งพันธสัญญาปีศาจ (2–4 คน)'}),
+      h('h3',{text:'1. คลังกระดานสุ่ม 100 แบบไม่ซ้ำรอบ (หลากขนาด & รูปร่าง)'}),
+      h('ul',null,
+        h('li',{text:'ทุกรอบจะสุ่มกระดานใหม่ไม่ซ้ำกันจากคลัง 100 แบบ (50 แบบมาตรฐาน 7×7 + 50 แบบพิเศษขนาด 6×8, 8×6, 6×9, 7×8, 7×9, 8×7, 8×8, 8×9, 9×7, 9×9) พร้อมสุ่มหมุน/พลิกทิศทาง'}),
+        h('li',{text:'หลายกระดานมีรูปร่างแปลกใหม่ เช่น เกาะแฝดสะพานคู่ เลขแปดอนันต์ ปีกค้างคาว เกลียวมิติ เข็มทิศดาว เพชรเก้าเหลี่ยม หน้ากากปีศาจ (ช่องลายทแยงแดงมี ✕ วางหินหรือเดินผ่านไม่ได้) และบางกระดานมีหินตัวอักษรวางตั้งต้นไว้แล้ว (ขอบทอง)'}),
+        h('li',{text:'ใช้หิน 14 สี (A–N) สีละ 2 เม็ด รวม 28 เม็ดในคลังกลางร่วมกัน (หักหินที่วางตั้งต้นบนกระดานแล้วออก)'})
+      ),
+      h('h3',{text:'2. การวางหินและกฎการเชื่อมต่อ'}),
+      h('ul',null,
+        h('li',{text:'ตาเปิดเกม: ผู้เริ่มวางหิน 1 เม็ด / ตาถัดไป: ผลัดกันวางหินตาละ 2 เม็ดคนละสี (หรือ 1 เม็ดเมื่อเหลือสีเดียว)'}),
+        h('li',{text:'ทุกสีบนกระดานต้องเชื่อมถึงกันได้พร้อมกันทั้งหมด เดินแนวตั้ง/แนวนอนเท่านั้น ห้ามเดินทแยง ห้ามทับกัน ห้ามผ่านหินอื่นหรือช่องต้องห้าม'}),
+        h('li',{text:'แต่ละเส้นทางต้องยาวอย่างน้อย 6 ช่อง (หินเดี่ยวต้องลากยาวอย่างน้อย 6 ช่องจบที่ช่องว่างสมมติ)'})
+      ),
+      h('h3',{text:'3. กติกาสมดุลพิเศษสำหรับ 3–4 คน (ลดความได้เปรียบเสียเปรียบ)'}),
+      h('ul',null,
+        h('li',{text:'สิทธิ์ค้านร่วมกัน (Open Challenge): ตั้งแต่ตาที่ 2 เป็นต้นไป ผู้เล่นที่ยังอยู่ในรอบทุกคน ยกเว้น “ผู้วางล่าสุด” สามารถกดค้าน “⚠ ประกาศว่าเป็นไปไม่ได้” ได้ทันทีก่อนที่ผู้เล่นคนถัดไปจะยืนยันการวาง (ไม่ผูกขาดสิทธิ์ค้านไว้แค่คนนั่งถัดไป)'}),
+        h('li',{text:'บทลงโทษค้านผิดพลาด (Anti-Spam): หากผู้พิสูจน์เชื่อมเส้นทางได้สำเร็จ ผู้พิสูจน์ได้ +1 คะแนน และผู้ค้านที่ค้านผิดพลาดจะถูกหัก -1 คะแนน (ขั้นต่ำ 0) เพื่อป้องกันการกดค้านมั่ว'}),
+        h('li',{text:'หมดเวลาวางหิน 3 นาที: ในโหมด 3–4 คน ผู้ที่หมดเวลาจะ “ตกรอบนี้” เท่านั้น และผู้เล่นที่เหลือจะแข่งต่อโดยไม่แจกแต้มฟรีให้ใคร (หากเหลือผู้รอดคนสุดท้ายจึงได้ +1 คะแนน)'}),
+        h('li',{text:'สิทธิ์เลือกผู้เริ่มรอบถัดไป: ผู้ที่มีคะแนนต่ำสุด (หากเท่ากันดูจากจำนวนครั้งที่ได้เริ่มก่อนน้อยสุด) จะได้สิทธิ์เลือกผู้วางหินคนแรกในรอบถัดไป เพื่อลดความได้เปรียบจากลำดับที่นั่ง'}),
+        h('li',{text:'ผู้ชนะครบ 3 คะแนนก่อนเป็นผู้ชนะการแข่งขัน (2 คนสูงสุด 5 รอบ · 3 คนสูงสุด 7 รอบ · 4 คนสูงสุด 9 รอบ)'})
+      ),
+      h('div',{class:'row'},
+        h('button',{class:'btn',text:'🧪 ทดสอบระบบกฎอัตโนมัติ',onclick:()=>Tests.run()}),
+        h('button',{class:'btn gold',text:'เข้าใจแล้ว',onclick:()=>UI.closeModal()})
+      )
+    ]);
+  }
+};
+
+const Tests={
+  async run(){
+    const box=h('div',{class:'tests',text:'กำลังรันชุดทดสอบอัตโนมัติ…'});
+    const sum=h('p',{style:'text-align:center;font-weight:700;color:var(--gold2)',text:'กำลังตรวจสอบกฎ 20+ รายการ และคลังกระดาน 100 แบบ…'});
+    UI.showModal([
+      h('h2',{text:'🧪 ทดสอบระบบกฎอัตโนมัติ'}),
+      sum,box,
+      h('div',{class:'row'},
+        h('button',{class:'btn',text:'กลับสู่วิธีเล่น',onclick:()=>Help.show()}),
+        h('button',{class:'btn gold',text:'ปิด',onclick:()=>UI.closeModal()})
+      )
+    ]);
+    await sleep(30);
+
+    const out=[];let pass=0,fail=0;
+    const assert=(name,cond,detail)=>{
+      if(cond){pass++;out.push(h('div',{class:'ok',text:`✓ ${name}`}));}
+      else{fail++;out.push(h('div',{class:'bad',text:`✕ ${name}${detail?' — '+detail:''}`}));}
+    };
+
+    const mkBoard=entries=>{const b=Array(49).fill(-1);for(const [i,c] of entries)b[i]=c;return b;};
+    const P2=[{name:'P1',avatar:0,isBot:false},{name:'P2',avatar:1,isBot:false}];
+    const P4=[{name:'P1',avatar:0,isBot:false},{name:'P2',avatar:1,isBot:false},{name:'P3',avatar:2,isBot:false},{name:'P4',avatar:3,isBot:false}];
+    const blankBoard=BOARD_VAULT.instantiate(BOARD_VAULT.list[0],0,0);
+    const t0=1000000;
+
+    // 1-4: Core specs & 100-Board Vault
+    assert('1. คลังหินมาตรฐาน 14 สี (A–N), สีละ 2 เม็ด รวม 28 เม็ด',
+      Rules.NC===14&&COLORS.length===14&&Rules.newMatch(P2).supply.reduce((a,b)=>a+b,0)===28);
+
+    const exoticCount=BOARD_VAULT.list.filter(b=>b.rows!==7||b.cols!==7).length;
+    assert('2. คลังกระดานมีครบ 100 แบบไม่ซ้ำกัน (50 แบบเดิม 7×7 + 50 แบบใหม่หลากขนาด)',
+      BOARD_VAULT.list.length===100&&new Set(BOARD_VAULT.list.map(b=>b.id)).size===100&&exoticCount===50);
+
+    let allSolvable=true,badBoardId=null;
+    for(const entry of BOARD_VAULT.list){
+      const inst=BOARD_VAULT.instantiate(entry,0,0);
+      const r=Engine.local.solve(inst.board,30000,null,inst.rows,inst.cols);
+      if(r.status!=='SOLVABLE'){allSolvable=false;badBoardId=entry.id;break;}
+    }
+    assert('3. กระดานทั้ง 100 แบบในคลังเชื่อมต่อได้จริงตั้งแต่เริ่มรอบ (SOLVABLE 100%)',allSolvable,badBoardId?`กระดาน #${badBoardId}`:'');
+    const seenIds=new Set();
+    for(let k=0;k<15;k++){const p=BOARD_VAULT.pickRandom(Array.from(seenIds));seenIds.add(p.info.id);}
+    assert('4. ระบบสุ่มกระดาน 15 รอบติดกันไม่ซ้ำกระดานเดิมเลย + หมุนกระดานไม่จัตุรัสถูกต้อง',
+      seenIds.size===15&&(()=>{const b69=BOARD_VAULT.list.find(b=>b.rows===6&&b.cols===9);const rot=BOARD_VAULT.instantiate(b69,1,0);return rot.rows===9&&rot.cols===6&&rot.board.length===54;})());
+
+    // Void cell & preset rules
+    const voidInst=BOARD_VAULT.instantiate(BOARD_VAULT.list.find(b=>b.voids.length>0),0,0);
+    const vIdx=voidInst.board.indexOf(-2);
+    let Sv=Rules.newMatch(P2);Rules.startRound(Sv,0,t0,voidInst);Sv=Rules.apply(Sv,0,{type:'choose',first:0},t0+10).state;
+    const placeOnVoid=Rules.apply(Sv,0,{type:'place',stones:[{c:5,i:vIdx}],v:Sv.v},t0+20);
+    assert('5. ห้ามวางหินลงช่องว่างนอกกระดาน (void cell)',!placeOnVoid.ok);
+    const bVoidPath=mkBoard([[0,0],[5,0]]);bVoidPath[2]=-2;
+    assert('6. ห้ามลากเส้นทางผ่านช่องว่างนอกกระดาน (void cell)',!Rules.validateProof(bVoidPath,{0:[0,1,2,3,4,5]}).ok);
+
+    // 7-10: Turn placement & timers
+    let S=Rules.newMatch(P2);Rules.startRound(S,0,t0,blankBoard);
+    S=Rules.apply(S,0,{type:'choose',first:0},t0+1000).state;
+    assert('7. ตาเปิดเกมวางหิน 1 เม็ด / ปฏิเสธ 2 เม็ด',Rules.needed(S)===1&&!Rules.apply(S,0,{type:'place',stones:[{c:0,i:0},{c:1,i:1}],v:S.v},t0+2000).ok);
+    S=Rules.apply(S,0,{type:'place',stones:[{c:0,i:0}],v:S.v},t0+2000).state;
+    assert('8. ตาปกติวาง 2 เม็ดคนละสี / ปฏิเสธสีซ้ำ & ช่องซ้ำ',Rules.needed(S)===2&&!Rules.apply(S,1,{type:'place',stones:[{c:1,i:1},{c:1,i:2}],v:S.v},t0+3000).ok&&!Rules.apply(S,1,{type:'place',stones:[{c:1,i:0},{c:2,i:2}],v:S.v},t0+3000).ok);
+    assert('9. เวลาวางหิน 3 นาที (180,000 ms) และหมดเวลาใน 2 คนแพ้รอบทันที',Rules.T.PLACE===180000&&Rules.tick(S,S.deadline+1).result.winner===0);
+
+    // 10-16: Path validation
+    const bPair=mkBoard([[0,0],[5,0]]);
+    assert('10. ปฏิเสธเดินทแยง & สั้นกว่า 6 ช่อง',!Rules.validateProof(bPair,{0:[0,8,9,10,11,5]}).ok&&!Rules.validateProof(mkBoard([[0,0],[4,0]]),{0:[0,1,2,3,4]}).ok);
+    assert('11. ยอมรับเส้นทางเชื่อมคู่สี 6 ช่อง & หินเดี่ยว 6 ช่องจบช่องว่าง',Rules.validateProof(bPair,{0:[0,1,2,3,4,5]}).ok&&Rules.validateProof(mkBoard([[0,0]]),{0:[0,1,2,3,4,5]}).ok);
+    const bTwo=mkBoard([[0,0],[5,0],[7,1],[12,1]]);
+    assert('12. ปฏิเสธเส้นทางทับซ้อน & ยอมรับเส้นทางหลายสีพร้อมกัน',!Rules.validateProof(bTwo,{0:[0,7,8,9,10,11,12,5],1:[7,8,9,10,11,12]}).ok&&Rules.validateProof(bTwo,{0:[0,1,2,3,4,5],1:[7,8,9,10,11,12]}).ok);
+
+    // 13-17: 3–4 Player Fair Rules & Open Challenge
+    let S4=Rules.newMatch(P4,4);Rules.startRound(S4,0,t0,blankBoard);
+    S4=Rules.apply(S4,0,{type:'choose',first:0},t0+10).state;
+    assert('13. โหมด 4 คน: ห้ามค้านในตาเปิดเกม',!Rules.canChallenge(S4,1)&&!Rules.canChallenge(S4,2)&&!Rules.canChallenge(S4,3));
+    S4=Rules.apply(S4,0,{type:'place',stones:[{c:0,i:0}],v:S4.v},t0+20).state;
+    assert('14. โหมด 4 คน (สิทธิ์ค้านร่วม): ผู้เล่น 1, 2, 3 ค้านได้ทุกคน แต่ผู้วางล่าสุด (0) ค้านไม่ได้',
+      !Rules.canChallenge(S4,0)&&Rules.canChallenge(S4,1)&&Rules.canChallenge(S4,2)&&Rules.canChallenge(S4,3));
+    // Player 3 (not next turn!) open-challenges Player 0, and Player 0 proves it -> Player 0 gets +1, Player 3 loses 1 (if >0)
+    S4.scores[3]=2;
+    const ch4=Rules.apply(S4,3,{type:'challenge',v:S4.v},t0+30).state;
+    assert('15. โหมด 4 คน: ผู้เล่นคนที่ 3 ชิงค้านได้จริง และเริ่มเวลาพิสูจน์ 5 นาที',ch4.phase==='proof'&&ch4.prover===0&&ch4.judge===3&&Rules.T.PROOF===300000);
+    const pr4=Rules.apply(ch4,0,{type:'proofSubmit',paths:{0:[0,1,2,3,4,5]}},t0+40).state;
+    assert('16. โหมด 4 คน (Anti-Spam): ค้านผิด -> ผู้พิสูจน์ +1 และผู้ค้านผิดถูกหัก -1 คะแนน',pr4.scores[0]===1&&pr4.scores[3]===1&&pr4.result.penalized===3);
+
+    // Timeout elimination in 4P
+    let S4t=Rules.newMatch(P4,4);Rules.startRound(S4t,0,t0,blankBoard);
+    S4t=Rules.apply(S4t,0,{type:'choose',first:0},t0+10).state;
+    S4t=Rules.tick(S4t,S4t.deadline+1);
+    assert('17. โหมด 4 คน: หมดเวลาวางหินตกรอบเฉพาะคนนั้น ไม่แจกแต้มฟรี (อีก 3 คนเล่นต่อ)',
+      S4t.phase==='place'&&S4t.alive[0]===false&&S4t.turn===1&&S4t.scores.every(x=>x===0));
+
+    // Fair chooser in 4P
+    const S4c=Rules.clone(pr4);S4c.scores=[2,2,0,1];
+    assert('18. โหมด 4 คน: ผู้ที่มีคะแนนต่ำสุดได้สิทธิ์เลือกผู้เริ่มรอบถัดไป',Rules.pickNextChooser(S4c,0)===2);
+
+    // Solver & AI
+    const solOk=Engine.local.solve(bTwo,50000);
+    const solImp=Engine.local.solve(mkBoard([[0,0],[1,1],[7,2],[48,0]]),50000);
+    const solUnk=Engine.local.solve(mkBoard([[0,0],[6,1],[42,2],[48,3],[24,4],[2,0],[46,1],[20,2],[28,3]]),1);
+    assert('19. Solver ทำงานครบทั้ง SOLVABLE / IMPOSSIBLE / UNKNOWN',
+      solOk.status==='SOLVABLE'&&Rules.validateProof(bTwo,solOk.paths).ok&&solImp.status==='IMPOSSIBLE'&&solUnk.status==='UNKNOWN');
+
+    const exoticInst=BOARD_VAULT.instantiate(BOARD_VAULT.list[54],1,0);
+    let aiOk=true;
+    for(const diff of ['easy','normal','hard','expert']){
+      const mv=Engine.local.run('place',{board:exoticInst.board,rows:exoticInst.rows,cols:exoticInst.cols,supply:exoticInst.supply,needed:1,diff,lite:true});
+      if(!Array.isArray(mv)||mv.length!==1||exoticInst.board[mv[0].i]!==-1)aiOk=false;
+    }
+    assert('20. บอททุกระดับเดินถูกกฎบนกระดานรูปร่างและขนาดพิเศษ (ไม่วางทับ void/preset)',aiOk);
+
+    box.replaceChildren(...out);
+    sum.textContent=`ผ่าน ${pass} / ${pass+fail} รายการ`+(fail===0?' — ระบบกฎ 2–4 คน และคลังกระดาน 100 แบบทำงานสมบูรณ์!':` (ไม่ผ่าน ${fail} รายการ)`);
+    sum.style.color=fail===0?'#7dffb0':'#ff6a7a';
+  }
+};
+
+/* ===================== APPLICATION CONTROLLER ===================== */
+const App={
+  profile:{name:'ผู้ท้าชิง',avatar:0,diff:'normal',pCount:2},
+  mode:null,me:0,S:null,setupTarget:'solo',pendingRoom:null,lobbyCap:2,
+
+  init(){
+    Engine.init();
+    this.loadProfile();
+    this.buildBg();
+    UI.build();
+    this.bindMenu();
+    this.bindSetup();
+    this.bindLobby();
+    this.bindTopbar();
+    this.bindErrors();
+    UI.syncAudioBtns();
+    this.refreshResume();
+
+    try{
+      const code=(new URLSearchParams(location.search).get('room')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,5);
+      if(code.length===5){
+        this.pendingRoom=code;
+        this.openSetup('online');
+        UI.toast('พบรหัสห้อง '+code+' จากลิงก์เชิญ');
+      }
+    }catch(e){}
+
+    setInterval(()=>{Host.tick();if(this.S)UI.tickClock(false);},250);
+  },
+
+  now(){return Date.now()+(this.mode==='guest'?Net.offset:0);},
+
+  loadProfile(){
+    try{
+      const raw=lsGet('infnx_prof');
+      if(raw){
+        const p=JSON.parse(raw);
+        if(p&&typeof p.name==='string')this.profile.name=p.name.slice(0,16)||'ผู้ท้าชิง';
+        if(Number.isInteger(p.avatar)&&p.avatar>=0&&p.avatar<AVATARS.length)this.profile.avatar=p.avatar;
+        if(p.diff&&BOTS[p.diff])this.profile.diff=p.diff;
+        if(Number.isInteger(p.pCount)&&p.pCount>=2&&p.pCount<=4)this.profile.pCount=p.pCount;
+      }
+    }catch(e){}
+  },
+  saveProfile(){lsSet('infnx_prof',JSON.stringify(this.profile));},
+
+  buildBg(){
+    const box=$('#embers');
+    for(let i=0;i<20;i++){
+      box.appendChild(h('i',{class:'ember',style:`left:${Math.random()*100}%;--dx:${(Math.random()*160-80)|0}px;animation-duration:${5+Math.random()*7}s;animation-delay:${-Math.random()*10}s`}));
+    }
+    ['ᛟ','ᚦ','ᛉ','ᛈ','ᛜ','ᛞ'].forEach((ch,i)=>{
+      box.appendChild(h('span',{class:'rune',text:ch,style:`left:${8+i*16}%;top:${14+(i%3)*26}%;animation-delay:${-i*1.1}s`}));
+    });
+  },
+
+  bindMenu(){
+    $('#mSolo').onclick=()=>{Snd.unlock();this.openSetup('solo');};
+    $('#mOnline').onclick=()=>{Snd.unlock();this.openSetup('online');};
+    $('#mHelp').onclick=()=>{Snd.unlock();Help.show();};
+    $('#mBgm').onclick=()=>{Snd.unlock();Snd.setBgm(!Snd.bgmOn);};
+    $('#mSfx').onclick=()=>{Snd.unlock();Snd.setSfx(!Snd.sfxOn);};
+  },
+
+  refreshResume(){
+    const box=$('#mResume');box.replaceChildren();
+    const now=Date.now(),TTL=2*3600*1000;
+    try{
+      const hRaw=lsGet('infnx_host');
+      if(hRaw){
+        const d=JSON.parse(hRaw);
+        if(d&&d.code&&d.S&&d.S.phase!=='matchEnd'&&(now-d.at)<TTL){
+          box.appendChild(h('button',{class:'btn',text:`♻ กู้คืนห้องโฮสต์ ${d.code} (${d.S.players.length} คน · รอบ ${d.S.round||1})`,onclick:()=>{Snd.unlock();this.resumeHost(d);}}));
+        }
+      }
+    }catch(e){}
+    try{
+      const gRaw=lsGet('infnx_guest');
+      if(gRaw){
+        const d=JSON.parse(gRaw);
+        if(d&&d.code&&(now-d.at)<TTL){
+          box.appendChild(h('button',{class:'btn',text:`🔗 กลับเข้าห้อง ${d.code} (${d.profile&&d.profile.name||''})`,onclick:()=>{Snd.unlock();this.resumeGuest(d);}}));
+        }
+      }
+    }catch(e){}
+  },
+
+  bindSetup(){
+    const avBox=$('#avGrid');
+    AVATARS.forEach((a,i)=>{
+      avBox.appendChild(h('button',{class:'av','data-i':i,onclick:()=>{Snd.unlock();Snd.play('select');this.profile.avatar=i;this.syncSetup();}},h('b',{text:a.e}),h('span',{text:a.n})));
+    });
+    const pcBox=$('#pCountGrid');
+    [[2,'ดวลเดี่ยว 1v1','สูงสุด 5 รอบ'],[3,'ศึก 3 ผู้ท้าชิง','สิทธิ์ค้านร่วม'],[4,'มหาศึก 4 ผู้ท้าชิง','สิทธิ์ค้านร่วม']].forEach(([n,t,d])=>{
+      pcBox.appendChild(h('button',{class:'pcnt','data-n':n,onclick:()=>{Snd.unlock();Snd.play('select');this.profile.pCount=n;this.syncSetup();}},h('b',{text:`${n} คน`}),h('small',{text:d})));
+    });
+    const dfBox=$('#diffGrid');
+    Object.keys(BOTS).forEach(k=>{
+      dfBox.appendChild(h('button',{class:'df','data-k':k,onclick:()=>{Snd.unlock();Snd.play('select');this.profile.diff=k;this.syncSetup();}},h('b',{text:BOTS[k].n}),h('small',{text:BOTS[k].d})));
+    });
+    $('#setupBack').onclick=()=>{this.pendingRoom=null;UI.showScreen('scr-menu');};
+    $('#setupGo').onclick=()=>{
+      Snd.unlock();
+      const name=($('#inName').value||'').trim().slice(0,16)||'ผู้ท้าชิง';
+      this.profile.name=name;this.saveProfile();
+      if(this.setupTarget==='solo')this.startSolo();
+      else this.openLobby();
+    };
+  },
+
+  openSetup(target){
+    this.setupTarget=target;
+    $('#setupTitle').textContent=target==='solo'?'เตรียมดวลกับบอทปีศาจ (2–4 คน)':'เตรียมตัวเข้าห้องโถงออนไลน์';
+    $('#pCountBox').hidden=target!=='solo';
+    $('#diffBox').hidden=target!=='solo';
+    $('#setupGo').textContent=target==='solo'?'เริ่มการดวล':'ไปที่ห้องโถงออนไลน์';
+    $('#inName').value=this.profile.name;
+    this.syncSetup();
+    UI.showScreen('scr-setup');
+  },
+  syncSetup(){
+    document.querySelectorAll('#avGrid .av').forEach(b=>b.classList.toggle('sel',+b.dataset.i===this.profile.avatar));
+    document.querySelectorAll('#pCountGrid .pcnt').forEach(b=>b.classList.toggle('sel',+b.dataset.n===this.profile.pCount));
+    document.querySelectorAll('#diffGrid .df').forEach(b=>b.classList.toggle('sel',b.dataset.k===this.profile.diff));
+  },
+
+  startSolo(){
+    Net.close(true);Bot.reset();
+    this.mode='solo';this.me=0;Intro.shownId=null;Final.shownId=null;UI.vsKey=null;
+    const diff=this.profile.diff||'normal';
+    const dIdx=['easy','normal','hard','expert'].indexOf(diff);
+    const total=this.profile.pCount||2;
+    const players=[{name:this.profile.name,avatar:this.profile.avatar,isBot:false}];
+    for(let k=0;k<total-1;k++){
+      const bName=(BOT_ALIASES[dIdx>=0?dIdx:1]||BOT_ALIASES[1])[k]||`บอท ${k+1}`;
+      players.push({name:bName,avatar:-1,isBot:true,diff});
+    }
+    const S=Rules.newMatch(players,total);
+    Rules.startRound(S,(Math.random()*total)|0,Date.now());
+    Host.start(S);
+    UI.showScreen('scr-game');
+  },
+
+  bindLobby(){
+    const syncCap=()=>{
+      document.querySelectorAll('#lCapRow button').forEach(b=>b.classList.toggle('gold',+b.dataset.cap===this.lobbyCap));
+    };
+    document.querySelectorAll('#lCapRow button').forEach(b=>{
+      b.onclick=()=>{Snd.unlock();this.lobbyCap=+b.dataset.cap;syncCap();};
+    });
+    syncCap();
+
+    $('#lCreate').onclick=()=>{
+      Snd.unlock();
+      this.mode='host';this.me=0;Intro.shownId=null;Final.shownId=null;UI.vsKey=null;
+      const code=genCode();
+      const S=Rules.newMatch([{name:this.profile.name,avatar:this.profile.avatar,isBot:false}],this.lobbyCap);
+      Host.guestSeqs=[0,0,0,0];
+      Host.start(S);
+      Net.hostStart(code,false);
+      UI.showScreen('scr-lobby');
+    };
+    $('#lStartNow').onclick=()=>{Snd.unlock();Host.startOnlineMatch();};
+    $('#lCopy').onclick=()=>this.copyInvite();
+    $('#lShare').onclick=async()=>{
+      const url=Net.link();
+      if(navigator.share&&location.protocol.startsWith('http')){
+        try{await navigator.share({title:'พันธสัญญาปีศาจ — INFERNAL NEXUS',text:`มาดวลพันธสัญญาปีศาจ (${this.lobbyCap} คน)! รหัสห้อง: ${Net.code}`,url});return;}catch(e){}
+      }
+      this.copyInvite();
+    };
+    $('#lJoin').onclick=()=>{
+      Snd.unlock();
+      const code=($('#inCode').value||'').trim().toUpperCase().replace(/[^A-Z0-9]/g,'');
+      if(code.length!==5){UI.toast('กรุณาใส่รหัสห้อง 5 ตัวอักษร','warn');return;}
+      this.mode='guest';this.me=1;Intro.shownId=null;Final.shownId=null;UI.vsKey=null;
+      Net.guestJoin(code);
+    };
+    $('#lBack').onclick=()=>{this.exit(false);};
+  },
+
+  openLobby(){
+    $('#hostBox').hidden=true;
+    UI.lobbyStatus('');
+    $('#inCode').value=this.pendingRoom||'';
+    UI.showScreen('scr-lobby');
+    if(this.pendingRoom){
+      const code=this.pendingRoom;this.pendingRoom=null;
+      this.mode='guest';this.me=1;Intro.shownId=null;Final.shownId=null;UI.vsKey=null;
+      Net.guestJoin(code);
+    }
+  },
+
+  resumeHost(d){
+    if(d.profile)this.profile=Object.assign(this.profile,d.profile);
+    this.mode='host';this.me=0;Host.guestSeqs=d.guestSeqs||[0,0,0,0];UI.vsKey=null;
+    Host.start(d.S);
+    Net.hostStart(d.code,true);
+    UI.showScreen(d.S.phase==='lobby'?'scr-lobby':'scr-game');
+  },
+  resumeGuest(d){
+    if(d.profile)this.profile=Object.assign(this.profile,d.profile);
+    this.mode='guest';this.me=1;UI.vsKey=null;
+    UI.showScreen('scr-lobby');
+    $('#inCode').value=d.code;
+    Net.guestJoin(d.code);
+  },
+
+  async copyInvite(){
+    const text=Net.link();
+    try{
+      if(navigator.clipboard&&navigator.clipboard.writeText){
+        await navigator.clipboard.writeText(text);
+        UI.toast('คัดลอกแล้ว: '+text);return;
+      }
+    }catch(e){}
+    const ta=h('textarea',{style:'position:fixed;opacity:0'});ta.value=text;document.body.appendChild(ta);ta.select();
+    try{document.execCommand('copy');UI.toast('คัดลอกแล้ว: '+text);}catch(e){UI.toast('รหัสห้อง: '+Net.code);}
+    ta.remove();
+  },
+
+  bindTopbar(){
+    $('#gExit').onclick=()=>this.exit(true);
+    $('#gRoom').onclick=()=>this.copyInvite();
+    $('#gBgm').onclick=()=>{Snd.unlock();Snd.setBgm(!Snd.bgmOn);};
+    $('#gSfx').onclick=()=>{Snd.unlock();Snd.setSfx(!Snd.sfxOn);};
+    $('#gHelp').onclick=()=>{Snd.unlock();Help.show();};
+  },
+
+  bindErrors(){
+    const showErr=msg=>{$('#errMsg').textContent=String(msg||'ระบบพบข้อผิดพลาดที่ไม่คาดคิด');$('#err').hidden=false;};
+    window.addEventListener('error',e=>{if(e&&e.message)showErr(e.message);});
+    window.addEventListener('unhandledrejection',e=>{if(e&&e.reason)showErr(e.reason.message||e.reason);});
+    $('#errClose').onclick=()=>{$('#err').hidden=true;};
+    $('#errReload').onclick=()=>location.reload();
+  },
+
+  dispatch(a,quiet){
+    if(this.mode==='solo'||this.mode==='host'){
+      const r=Host.handle(0,a);
+      if(!r.ok&&!quiet)UI.toast(r.err,'bad');
+      return r;
+    }
+    if(this.mode==='guest'){
+      const ok=Net.send(a);
+      return {ok};
+    }
+    return {ok:false};
+  },
+
+  setState(S){
+    const prev=this.S;this.S=S;
+    if(S.phase==='lobby'&&this.mode==='host')UI.renderLobbyPlayers(S);
+    if(S.phase!=='lobby')UI.showScreen('scr-game');
+    UI.syncLocal(prev,S);
+    UI.render();
+    if(S.notice)UI.toast(S.notice,'warn');
+
+    if(!prev||(prev.phase==='lobby'&&S.phase!=='lobby')||(prev.matchId!==S.matchId)){
+      if(S.phase==='choose'&&S.round===1)Intro.show(S);
+    }
+    if(prev&&prev.matchId===S.matchId){
+      if(S.phase==='proof'&&prev.phase!=='proof'){
+        Snd.play('challenge');
+        const judge=S.players[S.judge]&&S.players[S.judge].name||'ผู้ค้าน';
+        const prov=S.players[S.prover]&&S.players[S.prover].name||'ผู้พิสูจน์';
+        UI.fx('เป็นไปไม่ได้!',`${judge} ค้านกระดานของ ${prov} — เวลาพิสูจน์ 5 นาที`,false);
+      }else if(S.phase==='place'&&S.turnNo>prev.turnNo){
+        UI.reactBoard();
+        if(S.turn===this.me)Snd.play('turn');
+      }else if((S.phase==='roundEnd'||S.phase==='matchEnd')&&prev.phase!==S.phase&&S.result){
+        const win=S.result.winner===this.me;
+        if(S.phase==='matchEnd'){
+          Snd.play(win?'win':'lose');
+          UI.fx(win?'ชัยชนะเด็ดขาด!':'พ่ายแพ้การแข่งขัน',`${S.players[S.matchWinner].name} ชนะการแข่งขัน`,win);
+          setTimeout(()=>Final.show(false),2200);
+        }else{
+          Snd.play(win?'ok':'fail');
+          UI.fx(win?'ชนะรอบนี้!':'จบรอบนี้',reasonText(S,S.result),win);
+        }
+      }
+    }
+    Bot.check(S);
+  },
+
+  netChanged(){if(this.S)UI.render();},
+
+  async exit(ask){
+    if(ask&&this.S&&this.S.phase!=='matchEnd'&&this.S.phase!=='lobby'){
+      if(!await UI.confirm('ออกจากเกมปัจจุบัน?','คุณสามารถกลับเมนูหลักได้ทันที (ในโหมดออนไลน์ห้องจะถูกปิดลง)','ออกสู่เมนู',true))return;
+    }
+    Net.close(true);Host.stop();Bot.reset();
+    if(this.mode==='host')lsDel('infnx_host');
+    if(this.mode==='guest')lsDel('infnx_guest');
+    this.mode=null;this.S=null;UI.pending=[];UI.sel=null;UI.proof=null;UI.shown.fill(-3);UI.vsKey=null;
+    UI.closeModal();
+    UI.showScreen('scr-menu');
+    this.refreshResume();
+  }
+};
+
+document.addEventListener('DOMContentLoaded',()=>App.init());
+</script>
+</body>
+</html>
